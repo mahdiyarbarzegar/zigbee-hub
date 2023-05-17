@@ -1,0 +1,33 @@
+{
+  "name": "zigbee_hub",
+  "version": "0.0.1",
+  "description": "A zigbee hub to receive data from mqtt broker ",
+  "main": "zhub.js",
+  "author": "mahdiyar.barzegar",
+  "license": "MIT",
+  "packageManager": "yarn@3.5.0",
+  "scripts": {
+    "dev": "nodemon zhub.js",
+    "test": "jest --watchAll",
+    "config": "node config.js"
+  },
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "crypto-js": "^4.1.1",
+    "delay": "^5.0.0",
+    "dotenv": "^16.0.3",
+    "form-data": "^4.0.0",
+    "glob": "^9.3.4",
+    "jsonschema": "^1.4.1",
+    "log4js": "^6.9.1",
+    "mqtt": "^4.3.7",
+    "multiparty": "^4.2.3",
+    "path": "^0.12.7",
+    "sequelize": "^6.30.0",
+    "sqlite3": "^5.1.6",
+    "validator": "^13.9.0"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.22"
+  }
+}
