@@ -1,8 +1,9 @@
+require("dotenv").config();
 const { Sequelize, Model, DataTypes } = require("sequelize");
 
 const sequelize = new Sequelize({
   dialect: "sqlite",
-  storage: __dirname + "/models.sqlite",
+  storage: process.env.DATABASE_DIR,
   // disable logging; default: console.log
   logging: false,
 });

@@ -1,8 +1,8 @@
-const DevicesController = require("../controller/devices.controller");
+const DevicesController = require("../../controller/devices.controller");
 const {
   MDM_DATABASE_MODEL,
   MDM_DEVICE_LIST,
-} = require("../model/devices.entity");
+} = require("../../model/devices.entity");
 
 module.exports = {
   async function(deviceRoute, payload) {

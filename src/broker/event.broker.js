@@ -9,6 +9,7 @@ module.exports = async function (client) {
     Broker.connected = true;
 
     Broker.subscribe(`${process.env.BROKER_MAIN_TOPIC}/#`, 0);
+    Broker.subscribe(`${process.env.BROKER_SERVER_TOPIC}/#`, 0);
   });
 
   client.on("reconnect", function () {
