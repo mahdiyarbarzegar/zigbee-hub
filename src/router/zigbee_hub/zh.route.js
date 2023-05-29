@@ -15,6 +15,11 @@ module.exports = {
           NetworkController.permitJoin(JSON.parse(payload.toString()));
           break;
         }
+        case "network/on_off":{
+          console.log(JSON.parse(payload.toString()));
+          NetworkController.onOffModule(JSON.parse(payload.toString()));
+          break;
+        }
         case "network/restart": {
           NetworkController.restart();
           break;

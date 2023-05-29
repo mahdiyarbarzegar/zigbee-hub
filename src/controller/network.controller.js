@@ -111,6 +111,19 @@ class NetworkController {
     }
   }
 
+  async onOffModule(payload) {
+    try {
+      let setStatus = payload.set;
+      if (setStatus) console.log("The module will turn on");
+      else console.log("The module will turn off");
+
+      //TODO: Run script to start/stop the z2m service
+      //TODO: Run script to turn on/off the zigbee module
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
   async restart() {
     Broker.publish(
       __prefix_topic + "bridge/request/restart",
@@ -149,6 +162,7 @@ class NetworkController {
     MDM_DATABASE_MODEL.mdmDEVOVModel.update(
       {
         verified: false,
+        registered: false,
       },
       {
         where: { ieeeAdd: ieeeAdd },
