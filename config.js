@@ -1,5 +1,6 @@
 const { sequelize } = require("./src/model/base.entity");
 const { mdmDEVOVModel } = require("./src/model/devices.entity");
+const { mdmNETModel } = require("./src/model/network.entity")
 
 require("dotenv").config();
 

@@ -11,6 +11,8 @@ const mdmDEVOVModel = sequelize.define("Zigbee_DeviceOverview", {
 
   ieeeAdd: { type: DataTypes.STRING, unique: true },
   friendlyName: { type: DataTypes.STRING, unique: true },
+  supported: DataTypes.BOOLEAN,
+  disabled: DataTypes.BOOLEAN,
   status: DataTypes.BOOLEAN,
   isRemoved: DataTypes.BOOLEAN,
   model: DataTypes.STRING,
@@ -24,5 +26,16 @@ const mdmDEVOVModel = sequelize.define("Zigbee_DeviceOverview", {
 
 let memDATAHISModel = new Array();
 let memPROPModel = new Array();
+let mdmDEVList = new Array();
 
-module.exports = { mdmDEVOVModel, memDATAHISModel, memPROPModel };
+const MDM_DATABASE_MODEL = {
+  mdmDEVOVModel,
+  memDATAHISModel,
+  memPROPModel,
+};
+
+const MDM_DEVICE_LIST = {
+  mdmDEVList,
+};
+
+module.exports = { MDM_DATABASE_MODEL, MDM_DEVICE_LIST };
