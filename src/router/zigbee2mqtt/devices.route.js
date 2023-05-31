@@ -6,9 +6,6 @@ const {
 
 module.exports = {
   async function(deviceRoute, payload) {
-    //console.log(payload);
-
-    // __prefix_topic + "${friendlyname}/*"
     for (devName of MDM_DEVICE_LIST.mdmDEVList) {
       if (deviceRoute == devName) {
         for (item in MDM_DATABASE_MODEL.memDATAHISModel) {

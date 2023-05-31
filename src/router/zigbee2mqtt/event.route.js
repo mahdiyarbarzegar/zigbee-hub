@@ -10,6 +10,10 @@ module.exports = {
     let event = payload.type;
     switch (event) {
       case "device_joined": {
+        DevicesController.joinedDevice(
+          payload.data.friendly_name,
+          payload.data.ieee_address
+        );
         break;
       }
       case "device_announce": {
@@ -17,7 +21,7 @@ module.exports = {
       }
       case "device_interview": {
         if (payload.data.status == "successful") {
-          DevicesController.joinedDevice(
+          DevicesController.interviewedDevice(
             payload.data.friendly_name,
             payload.data.ieee_address,
             payload.data.definition.model
