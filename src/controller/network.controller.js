@@ -15,7 +15,6 @@ class NetworkController {
 
   async networkInfoUpdate(payload) {
     console.log("Network Info Received.");
-    //console.log(payload);
 
     mdmNETModel.upsert({
       version: payload.version,
@@ -30,15 +29,15 @@ class NetworkController {
       restart_required: payload.restart_required,
     });
 
-    if(payload.restart_required){
-        this.restart();
+    if (payload.restart_required) {
+      this.restart();
     }
   }
 
-  async permitJoinConfig(status) {
+  permitJoinStatic(status) {
     let message;
 
-    if (status == true) message = { value: true };
+    if (status == "true") message = { value: true };
     else message = { value: false };
 
     Broker.publish(
@@ -50,13 +49,15 @@ class NetworkController {
         if (error) {
           console.log(error);
         } else {
-          console.log(`Message ${message} published successfully.`);
+          console.log(
+            `Message ${JSON.stringify(message)} published successfully.`
+          );
         }
       }
     );
   }
 
-  async permitJoinByFriendlyName(status, friendlyName) {
+  permitJoinByFriendlyName(status, friendlyName) {
     let message;
 
     if (status == true) message = { value: true, device: friendlyName };
@@ -71,37 +72,62 @@ class NetworkController {
         if (error) {
           console.log(error);
         } else {
-          console.log(`Message ${message} published successfully.`);
+          console.log(
+            `Message ${JSON.stringify(message)} published successfully.`
+          );
         }
       }
     );
   }
 
-  async permitJoinByTimeout(status, timeout) {
-    let message;
+  permitJoinByTimeout(status, timeout) {
+    if (status == true) {
+      this.permitJoinStatic("true");
 
-    if (status == true) message = { value: true, time: timeout };
-    else message = { value: false, time: timeout };
+      setTimeout(() => {
+        this.permitJoinStatic("false");
+        this.removeUnverifiedDevices();
+      }, parseInt(timeout) * 1000);
+    } else {
+      this.permitJoinStatic("false");
 
-    Broker.publish(
-      __prefix_topic + "bridge/request/permit_join",
-      JSON.stringify(message),
-      0,
-      false,
-      function (error) {
-        if (error) {
-          console.log(error);
-        } else {
-          console.log(`Message ${message} published successfully.`);
-        }
+      setTimeout(() => {
+        this.permitJoinStatic("true");
+      }, parseInt(timeout) * 1000);
+    }
+  }
+
+  async permitJoin(payload) {
+    try {
+      if (payload.hasOwnProperty("time")) {
+        this.permitJoinByTimeout(payload.value, payload.time);
+      } else if (payload.hasOwnProperty("device")) {
+        this.permitJoinByFriendlyName(payload.value, payload.device);
+      } else {
+        this.permitJoinStatic(payload.value);
       }
-    );
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async onOffModule(payload) {
+    try {
+      let setStatus = payload.set;
+      if (setStatus) console.log("The module will turn on");
+      else console.log("The module will turn off");
+
+      //TODO: Run script to start/stop the z2m service
+      //TODO: Run script to turn on/off the zigbee module
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   async restart() {
     Broker.publish(
       __prefix_topic + "bridge/request/restart",
-      {},
+      null,
       0,
       false,
       function (error) {
@@ -126,10 +152,75 @@ class NetworkController {
         if (error) {
           console.log(error);
         } else {
-          console.log(`Message ${message} published successfully.`);
+          console.log(
+            `Device ${ieeeAdd} remove message published successfully.`
+          );
         }
       }
     );
+
+    MDM_DATABASE_MODEL.mdmDEVOVModel.update(
+      {
+        verified: false,
+        registered: false,
+      },
+      {
+        where: { ieeeAdd: ieeeAdd },
+      }
+    );
+  }
+
+  async forceRemoveDevice(ieeeAdd) {
+    let message = { id: ieeeAdd, force: true };
+
+    Broker.publish(
+      __prefix_topic + "bridge/request/device/remove",
+      JSON.stringify(message),
+      0,
+      false,
+      function (error) {
+        if (error) {
+          console.log(error);
+        } else {
+          console.log(
+            `Device ${ieeeAdd} force remove message published successfully.`
+          );
+        }
+      }
+    );
+  }
+
+  async blockRemoveDevice(ieeeAdd) {
+    let message = { id: ieeeAdd, block: true };
+
+    Broker.publish(
+      __prefix_topic + "bridge/request/device/remove",
+      JSON.stringify(message),
+      0,
+      false,
+      function (error) {
+        if (error) {
+          console.log(error);
+        } else {
+          console.log(
+            `Device ${ieeeAdd} block & remove message published successfully.`
+          );
+        }
+      }
+    );
+  }
+
+  async removeUnverifiedDevices() {
+    try {
+      const devices = await MDM_DATABASE_MODEL.mdmDEVOVModel.findAll({
+        where: { isRemoved: false, verified: false },
+      });
+      for (const item in devices) {
+        await this.removeDevice(devices[item].ieeeAdd);
+      }
+    } catch (error) {
+      console.log(error);
+    }
   }
 }
 

@@ -24,7 +24,6 @@ class Broker {
   }
 
   async publish(topic, message, qos, retain, callback) {
-    // Send a test message with QoS of 0 to the testtopic
     this.client.publish(topic, message, { qos: qos, retain: retain }, callback);
   }
 }

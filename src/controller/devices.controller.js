@@ -1,11 +1,15 @@
 const { Sequelize, DataTypes } = require("sequelize");
 const { sequelize } = require("../model/base.entity");
+const Broker = require("../broker/mqtt.broker");
 const {
   MDM_DATABASE_MODEL,
   MDM_DEVICE_LIST,
 } = require("../model/devices.entity");
 
 const queryInterface = sequelize.getQueryInterface();
+
+const __prefix_z2m_topic = `${process.env.BROKER_MAIN_TOPIC}/`;
+const __prefix_server_topic = `${process.env.BROKER_SERVER_TOPIC}/`;
 
 class DevicesController {
   constructor() {}
@@ -87,7 +91,7 @@ class DevicesController {
         unique: true,
       };
 
-      const propList = exposes.concat(options);
+      const propList = exposes; //.concat(options);
 
       for (const item of propList) {
         for (const prop in item) {
@@ -207,10 +211,6 @@ class DevicesController {
             supported: payload[item].hasOwnProperty("supported")
               ? payload[item].supported
               : null,
-            disabled: payload[item].hasOwnProperty("disabled")
-              ? payload[item].disabled
-              : null,
-            //status: false,
             isRemoved: false,
             model: payload[item].definition.hasOwnProperty("model")
               ? payload[item].definition.model
@@ -276,19 +276,23 @@ class DevicesController {
 
   async getDataDevice(friendlyName, tableNum, payload) {
     try {
-      console.log(`payload for ${friendlyName} has been received.`);
       console.log(payload);
 
-      MDM_DATABASE_MODEL.memDATAHISModel[tableNum].create(payload);
+      let fdev = await MDM_DATABASE_MODEL.mdmDEVOVModel.findOne({
+        where: { friendlyName: friendlyName },
+      });
 
-      MDM_DATABASE_MODEL.mdmDEVOVModel.update(
-        {
-          status: true,
-        },
-        {
-          where: { friendlyName: friendlyName },
+      if (fdev != null) {
+        if (fdev.verified == true) {
+          console.log(`payload for ${friendlyName} has been saved.`);
+
+          MDM_DATABASE_MODEL.memDATAHISModel[tableNum].create(payload);
+
+          fdev.status = true;
+
+          fdev.save();
         }
-      );
+      }
     } catch (error) {
       console.log(error);
     }
@@ -315,12 +319,46 @@ class DevicesController {
     }
   }
 
+  async joinedDevice(friendlyname, ieeeAdd, model) {
+    try {
+      MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
+        ieeeAdd: ieeeAdd,
+        friendlyName: friendlyname,
+        isRemoved: false,
+        verified: false,
+      });
+
+      const message = { ieeeAdd: ieeeAdd, model: model };
+
+      Broker.publish(
+        __prefix_server_topic + "event/device_joined",
+        JSON.stringify(message),
+        0,
+        false,
+        function (error) {
+          if (error) {
+            console.log(error);
+          } else {
+            console.log(
+              `Device_joined event of device ${model} published successfully.`
+            );
+          }
+        }
+      );
+
+      console.log(`Device ${ieeeAdd} joined.`);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
   async leaveDevice(ieeeAdd, friendlyName) {
     try {
       console.log(`Device ${ieeeAdd} leaved the network.`);
       MDM_DATABASE_MODEL.mdmDEVOVModel.update(
         {
           status: false,
+          verified: false,
           isRemoved: true,
         },
         {
@@ -335,11 +373,13 @@ class DevicesController {
   async removedDevice(payload) {
     try {
       let status = payload.status;
-      let friendlyName = payload.data.id;
+
       if (status == "ok") {
+        let friendlyName = payload.data.id;
         MDM_DATABASE_MODEL.mdmDEVOVModel.update(
           {
             status: false,
+            verified: false,
             isRemoved: true,
           },
           {
@@ -347,8 +387,111 @@ class DevicesController {
           }
         );
       } else {
-        console.log(`Failed to remove device ${friendlyName} from network.`);
+        console.log(payload.error);
       }
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async verifyDevice(friendlyName) {
+    try {
+      let fdev = await MDM_DATABASE_MODEL.mdmDEVOVModel.update(
+        {
+          verified: true,
+          isRemoved: false,
+        },
+        {
+          where: { friendlyName: friendlyName },
+        }
+      );
+
+      if (fdev != null) {
+        console.log(`Device ${friendlyName} has been successfully verified.`);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async registerDevice(friendlyName, payload) {
+    try {
+      let fdev = await MDM_DATABASE_MODEL.mdmDEVOVModel.update(
+        {
+          registered: true,
+          name: payload.name,
+          group: payload.group,
+        },
+        {
+          where: { friendlyName: friendlyName },
+        }
+      );
+
+      if (fdev != null) {
+        console.log(
+          `Device ${friendlyName} has been successfully registred by name: ${payload.name}, group: ${payload.group}.`
+        );
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async setCommandDevice(friendlyName, payload) {
+    try {
+      console.log(__prefix_z2m_topic + friendlyName + "/set");
+
+      let fdev = await MDM_DATABASE_MODEL.mdmDEVOVModel.findOne({
+        where: { friendlyName: friendlyName },
+      });
+
+      if (fdev.verified == true) {
+        Broker.publish(
+          __prefix_z2m_topic + friendlyName + "/set",
+          JSON.stringify(payload),
+          0,
+          false,
+          function (error) {
+            if (error) {
+              console.log(error);
+            } else {
+              console.log(
+                `Command ${JSON.stringify(payload)} published successfully.`
+              );
+            }
+          }
+        );
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async permitJoinResp(payload) {
+    try {
+      const message = { status: false };
+
+      if (payload.status == "ok") {
+        message.status = payload.data.value;
+      } else {
+        message.status = false;
+      }
+
+      Broker.publish(
+        __prefix_server_topic + "event/permit_join",
+        JSON.stringify(message),
+        0,
+        false,
+        function (error) {
+          if (error) {
+            console.log(error);
+          } else {
+            console.log(
+              `Permit_join event with status ${message.status} published successfully.`
+            );
+          }
+        }
+      );
     } catch (error) {
       console.log(error);
     }

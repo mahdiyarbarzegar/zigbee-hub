@@ -1,0 +1,39 @@
+const DevicesController = require("../../controller/devices.controller");
+const NetworkController = require("../../controller/network.controller");
+
+var deviceRouter = require("./devices.zh.route");
+
+module.exports = {
+  async function(topic, payload, packet) {
+    try {
+      //console.log(JSON.parse(payload.toString()));
+      //console.log(`Topic: ${topic}, Message: ${payload}, QoS: ${packet.qos}`);
+
+      switch (topic) {
+        case "network/permit_join": {
+          console.log(JSON.parse(payload.toString()));
+          NetworkController.permitJoin(JSON.parse(payload.toString()));
+          break;
+        }
+        case "network/on_off":{
+          console.log(JSON.parse(payload.toString()));
+          NetworkController.onOffModule(JSON.parse(payload.toString()));
+          break;
+        }
+        case "network/restart": {
+          NetworkController.restart();
+          break;
+        }
+        default: {
+          // routing for friendly name of devices
+          var deviceRoute = topic;
+          console.log(deviceRoute);
+          deviceRouter.function(deviceRoute, JSON.parse(payload.toString()));
+          break;
+        }
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  },
+};

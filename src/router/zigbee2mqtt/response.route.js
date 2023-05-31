@@ -1,8 +1,8 @@
-const DevicesController = require("../controller/devices.controller");
+const DevicesController = require("../../controller/devices.controller");
 const {
   MDM_DATABASE_MODEL,
   MDM_DEVICE_LIST,
-} = require("../model/devices.entity");
+} = require("../../model/devices.entity");
 
 module.exports = {
   async function(topic, payload) {
@@ -19,17 +19,8 @@ module.exports = {
         }
         break;
       }
-      case "device_announce": {
-        break;
-      }
-      case "device_interview": {
-        break;
-      }
-      case "device_leave": {
-        DevicesController.leaveDevice(
-          payload.data.ieee_address,
-          payload.data.friendly_name
-        );
+      case "permit_join": {
+        DevicesController.permitJoinResp(payload);
         break;
       }
       default:
