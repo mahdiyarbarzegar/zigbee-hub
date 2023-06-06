@@ -7,8 +7,8 @@ class Broker {
     this.client = null;
   }
 
-  async connect(host, port) {
-    this.client = mqtt.connect([{ host: host, port: port }]); // create a client
+  async connect(url, options) {
+    this.client = mqtt.connect(url, options); // create a client
 
     return this.client;
   }
