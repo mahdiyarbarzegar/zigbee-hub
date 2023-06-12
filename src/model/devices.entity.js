@@ -19,7 +19,7 @@ const mdmDEVOVModel = sequelize.define(
     status: DataTypes.BOOLEAN,
     isRemoved: DataTypes.BOOLEAN,
     name: DataTypes.STRING,
-    group: DataTypes.INTEGER,
+    group: DataTypes.STRING,
     model: DataTypes.STRING,
     modelID: DataTypes.STRING,
     manufacturer: DataTypes.STRING,

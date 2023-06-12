@@ -14,7 +14,6 @@ module.exports = {
     for (devName of MDM_DEVICE_LIST.mdmDEVList) {
       //console.log(deviceRoute);
       if (deviceRoute == devName + "/set") {
-        //console.log(devName);
         DevicesController.setCommandDevice(friendlyName, payload);
       } else if (deviceRoute == devName + "/remove") {
         NetworkController.removeDevice(friendlyName);

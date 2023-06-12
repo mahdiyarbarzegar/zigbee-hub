@@ -7,8 +7,8 @@ class Broker {
     this.client = null;
   }
 
-  async connect(host, port) {
-    this.client = mqtt.connect([{ host: host, port: port }]); // create a client
+  async connect(url, options) {
+    this.client = mqtt.connect(url, options); // create a client
 
     return this.client;
   }
@@ -18,7 +18,10 @@ class Broker {
       if (error) {
         console.log(error);
       } else {
-        console.log(`${granted[0].topic} was subscribed`);
+        if (granted.length > 0) {
+          if (granted[0].hasOwnProperty("topic"))
+            console.log(`${granted[0].topic} was subscribed`);
+        }
       }
     });
   }

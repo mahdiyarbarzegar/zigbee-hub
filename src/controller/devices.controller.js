@@ -181,17 +181,18 @@ class DevicesController {
   async updateDevices(payload) {
     try {
       console.log(`init the overview device table.`);
-      const fdev = MDM_DATABASE_MODEL.mdmDEVOVModel.findOne();
-      if (fdev != null) {
-        MDM_DATABASE_MODEL.mdmDEVOVModel.update(
-          {
-            isRemoved: true,
-          },
-          {
-            where: { isRemoved: false },
-          }
-        );
-      }
+      //const fdev = await MDM_DATABASE_MODEL.mdmDEVOVModel.findOne();
+      //if (fdev != null) {
+      await MDM_DATABASE_MODEL.mdmDEVOVModel.update(
+        {
+          isRemoved: true,
+        },
+        {
+          where: { isRemoved: false },
+        }
+      );
+
+      //}
 
       MDM_DATABASE_MODEL.memDATAHISModel.length = 0;
       MDM_DATABASE_MODEL.memPROPModel.length = 0;
@@ -199,9 +200,6 @@ class DevicesController {
 
       for (const item in payload) {
         if (payload[item].type != "Coordinator") {
-          //console.log(`Device: ${item}`);
-          //console.log(payload[item]);
-
           console.log(
             `Add device info ${payload[item].friendly_name} in to overview table.`
           );
@@ -276,8 +274,6 @@ class DevicesController {
 
   async getDataDevice(friendlyName, tableNum, payload) {
     try {
-      console.log(payload);
-
       let fdev = await MDM_DATABASE_MODEL.mdmDEVOVModel.findOne({
         where: { friendlyName: friendlyName },
       });
@@ -285,6 +281,8 @@ class DevicesController {
       if (fdev != null) {
         if (fdev.verified == true) {
           console.log(`payload for ${friendlyName} has been saved.`);
+
+          console.log(tableNum);
 
           MDM_DATABASE_MODEL.memDATAHISModel[tableNum].create(payload);
 
@@ -309,6 +307,7 @@ class DevicesController {
       MDM_DATABASE_MODEL.mdmDEVOVModel.update(
         {
           status: state,
+          isRemoved: false,
         },
         {
           where: { friendlyName: friendlyName },
@@ -319,11 +318,25 @@ class DevicesController {
     }
   }
 
-  async joinedDevice(friendlyname, ieeeAdd, model) {
+  async joinedDevice(friendlyName, ieeeAdd) {
     try {
       MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
         ieeeAdd: ieeeAdd,
-        friendlyName: friendlyname,
+        friendlyName: friendlyName,
+        isRemoved: false,
+      });
+
+      console.log(`Device ${ieeeAdd} joined.`);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async interviewedDevice(friendlyName, ieeeAdd, model) {
+    try {
+      MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
+        ieeeAdd: ieeeAdd,
+        friendlyName: friendlyName,
         isRemoved: false,
         verified: false,
       });
@@ -346,7 +359,7 @@ class DevicesController {
         }
       );
 
-      console.log(`Device ${ieeeAdd} joined.`);
+      console.log(`Device ${ieeeAdd} intreviewed.`);
     } catch (error) {
       console.log(error);
     }

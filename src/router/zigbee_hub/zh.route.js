@@ -24,6 +24,11 @@ module.exports = {
           NetworkController.restart();
           break;
         }
+        case "group/modify":{
+          console.log(JSON.parse(payload.toString()));
+          NetworkController.modifyGroupName(JSON.parse(payload.toString()));
+          break;
+        }
         default: {
           // routing for friendly name of devices
           var deviceRoute = topic;

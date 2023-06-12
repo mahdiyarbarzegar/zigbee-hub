@@ -14,23 +14,27 @@ class NetworkController {
   constructor() {}
 
   async networkInfoUpdate(payload) {
-    console.log("Network Info Received.");
+    try {
+      console.log("Network Info Received.");
 
-    mdmNETModel.upsert({
-      version: payload.version,
-      commit: payload.commit,
-      coordinator_ieeeAdd: payload.coordinator.ieee_address,
-      coordinator_type: payload.coordinator.type,
-      network_channel: payload.network.channel,
-      network_panId: payload.network.pan_id,
-      log_level: payload.log_level,
-      permit_join: payload.permit_join,
-      permit_join_timeout: payload.permit_join_timeout,
-      restart_required: payload.restart_required,
-    });
+      mdmNETModel.upsert({
+        version: payload.version,
+        commit: payload.commit,
+        coordinator_ieeeAdd: payload.coordinator.ieee_address,
+        coordinator_type: payload.coordinator.type,
+        network_channel: payload.network.channel,
+        network_panId: payload.network.pan_id,
+        log_level: payload.log_level,
+        permit_join: payload.permit_join,
+        permit_join_timeout: payload.permit_join_timeout,
+        restart_required: payload.restart_required,
+      });
 
-    if (payload.restart_required) {
-      this.restart();
+      if (payload.restart_required) {
+        this.restart();
+      }
+    } catch (error) {
+      console.log(error);
     }
   }
 
@@ -125,89 +129,105 @@ class NetworkController {
   }
 
   async restart() {
-    Broker.publish(
-      __prefix_topic + "bridge/request/restart",
-      null,
-      0,
-      false,
-      function (error) {
-        if (error) {
-          console.log(error);
-        } else {
-          console.log(`Message published successfully.`);
+    try {
+      Broker.publish(
+        __prefix_topic + "bridge/request/restart",
+        null,
+        0,
+        false,
+        function (error) {
+          if (error) {
+            console.log(error);
+          } else {
+            console.log(`Message published successfully.`);
+          }
         }
-      }
-    );
+      );
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   async removeDevice(ieeeAdd) {
-    let message = { id: ieeeAdd };
+    try {
+      let message = { id: ieeeAdd };
 
-    Broker.publish(
-      __prefix_topic + "bridge/request/device/remove",
-      JSON.stringify(message),
-      0,
-      false,
-      function (error) {
-        if (error) {
-          console.log(error);
-        } else {
-          console.log(
-            `Device ${ieeeAdd} remove message published successfully.`
-          );
+      Broker.publish(
+        __prefix_topic + "bridge/request/device/remove",
+        JSON.stringify(message),
+        0,
+        false,
+        function (error) {
+          if (error) {
+            console.log(error);
+          } else {
+            console.log(
+              `Device ${ieeeAdd} remove message published successfully.`
+            );
+          }
         }
-      }
-    );
+      );
 
-    MDM_DATABASE_MODEL.mdmDEVOVModel.update(
-      {
-        verified: false,
-        registered: false,
-      },
-      {
-        where: { ieeeAdd: ieeeAdd },
-      }
-    );
+      MDM_DATABASE_MODEL.mdmDEVOVModel.update(
+        {
+          verified: false,
+          registered: false,
+        },
+        {
+          where: { ieeeAdd: ieeeAdd },
+        }
+      );
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   async forceRemoveDevice(ieeeAdd) {
-    let message = { id: ieeeAdd, force: true };
+    try {
+      let message = { id: ieeeAdd, force: true };
 
-    Broker.publish(
-      __prefix_topic + "bridge/request/device/remove",
-      JSON.stringify(message),
-      0,
-      false,
-      function (error) {
-        if (error) {
-          console.log(error);
-        } else {
-          console.log(
-            `Device ${ieeeAdd} force remove message published successfully.`
-          );
+      Broker.publish(
+        __prefix_topic + "bridge/request/device/remove",
+        JSON.stringify(message),
+        0,
+        false,
+        function (error) {
+          if (error) {
+            console.log(error);
+          } else {
+            console.log(
+              `Device ${ieeeAdd} force remove message published successfully.`
+            );
+          }
         }
-      }
-    );
+      );
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   async blockRemoveDevice(ieeeAdd) {
-    let message = { id: ieeeAdd, block: true };
+    try {
+      let message = { id: ieeeAdd, block: true };
 
-    Broker.publish(
-      __prefix_topic + "bridge/request/device/remove",
-      JSON.stringify(message),
-      0,
-      false,
-      function (error) {
-        if (error) {
-          console.log(error);
-        } else {
-          console.log(
-            `Device ${ieeeAdd} block & remove message published successfully.`
-          );
+      Broker.publish(
+        __prefix_topic + "bridge/request/device/remove",
+        JSON.stringify(message),
+        0,
+        false,
+        function (error) {
+          if (error) {
+            console.log(error);
+          } else {
+            console.log(
+              `Device ${ieeeAdd} block & remove message published successfully.`
+            );
+          }
         }
-      }
-    );
+      );
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   async removeUnverifiedDevices() {
@@ -218,6 +238,21 @@ class NetworkController {
       for (const item in devices) {
         await this.removeDevice(devices[item].ieeeAdd);
       }
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async modifyGroupName(payload) {
+    try {
+      await MDM_DATABASE_MODEL.mdmDEVOVModel.update(
+        {
+          group: payload.newName,
+        },
+        {
+          where: { group: payload.oldName },
+        }
+      );
     } catch (error) {
       console.log(error);
     }
