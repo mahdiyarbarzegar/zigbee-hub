@@ -18,7 +18,10 @@ class Broker {
       if (error) {
         console.log(error);
       } else {
-        console.log(`${granted[0].topic} was subscribed`);
+        if (granted.length > 0) {
+          if (granted[0].hasOwnProperty("topic"))
+            console.log(`${granted[0].topic} was subscribed`);
+        }
       }
     });
   }
