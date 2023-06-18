@@ -94,10 +94,6 @@ class NetworkController {
       }, parseInt(timeout) * 1000);
     } else {
       this.permitJoinStatic("false");
-
-      setTimeout(() => {
-        this.permitJoinStatic("true");
-      }, parseInt(timeout) * 1000);
     }
   }
 
