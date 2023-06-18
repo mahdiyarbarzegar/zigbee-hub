@@ -5,6 +5,7 @@ const {
   MDM_DATABASE_MODEL,
   MDM_DEVICE_LIST,
 } = require("../model/devices.entity");
+const networkController = require("./network.controller");
 
 const queryInterface = sequelize.getQueryInterface();
 
@@ -358,6 +359,8 @@ class DevicesController {
           }
         }
       );
+
+      networkController.permitJoinStatic("false");
 
       console.log(`Device ${ieeeAdd} intreviewed.`);
     } catch (error) {
