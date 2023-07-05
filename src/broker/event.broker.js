@@ -2,7 +2,7 @@ require("dotenv").config();
 const Broker = require("../broker/mqtt.broker");
 var app = require("../router/route");
 
-module.exports = async function (client) {
+module.exports = async function (client, semaphore) {
   client.on("connect", function (connack) {
     console.log(`Connected to the broker.`);
 
@@ -27,6 +27,6 @@ module.exports = async function (client) {
   });
 
   client.on("message", function (topic, payload, packet) {
-    app.router(topic, payload, packet);
+    app.router(topic, payload, packet, semaphore);
   });
 };

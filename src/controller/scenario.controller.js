@@ -44,8 +44,6 @@ class ScenarioController {
   async deleteScenario(data) {
     try {
       await mdmSmartScenario.destroy({ where: { id: data.id } });
-      await mdmIfPartScenario.destroy({ where: { scenarioID: data.id } });
-      await mdmThenPartScenario.destroy({ where: { scenarioID: data.id } });
     } catch (error) {
       console.log(error);
     }
