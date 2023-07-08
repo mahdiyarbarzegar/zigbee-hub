@@ -148,7 +148,7 @@ async function smartScenario_Task() {
         if (ifPart.timeType == SCENARION_CONSTANT.CSTR_TIME_TYPE.DAILY) {
           if (
             ifPart.timeStart <= nowDate.getHours() &&
-            ifPart.timeEnd >= nowDate.getHours()
+            ifPart.timeEnd > nowDate.getHours()
           )
             conditionStatus = true;
           else conditionStatus = false;
