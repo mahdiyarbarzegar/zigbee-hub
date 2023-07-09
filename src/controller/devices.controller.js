@@ -7,8 +7,6 @@ const {
 } = require("../model/devices.entity");
 const networkController = require("./network.controller");
 
-const queryInterface = sequelize.getQueryInterface();
-
 const __prefix_z2m_topic = `${process.env.BROKER_MAIN_TOPIC}/`;
 const __prefix_server_topic = `${process.env.BROKER_SERVER_TOPIC}/`;
 
@@ -182,8 +180,7 @@ class DevicesController {
   async updateDevices(payload) {
     try {
       console.log(`init the overview device table.`);
-      //const fdev = await MDM_DATABASE_MODEL.mdmDEVOVModel.findOne();
-      //if (fdev != null) {
+
       await MDM_DATABASE_MODEL.mdmDEVOVModel.update(
         {
           isRemoved: true,
@@ -192,8 +189,6 @@ class DevicesController {
           where: { isRemoved: false },
         }
       );
-
-      //}
 
       MDM_DATABASE_MODEL.memDATAHISModel.length = 0;
       MDM_DATABASE_MODEL.memPROPModel.length = 0;

@@ -5,7 +5,7 @@ const __prefix_z2m_topic = `${process.env.BROKER_MAIN_TOPIC}`;
 const __prefix_server_topic = `${process.env.BROKER_SERVER_TOPIC}`;
 
 module.exports = {
-  router: async function (topic, payload, packet) {
+  router: async function (topic, payload, packet, semaphore) {
     try {
       //console.log(JSON.parse(payload.toString()));
       //console.log(`Topic: ${topic}, Message: ${payload}, QoS: ${packet.qos}`);
@@ -14,7 +14,7 @@ module.exports = {
 
       switch (header_topic) {
         case __prefix_z2m_topic: {
-          z2mRouter.function(body_topic, payload, packet);
+          z2mRouter.function(body_topic, payload, packet, semaphore);
           break;
         }
         case __prefix_server_topic: {

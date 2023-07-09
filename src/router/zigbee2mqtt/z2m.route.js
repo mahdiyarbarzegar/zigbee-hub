@@ -5,9 +5,9 @@ var responseRouter = require("./response.route");
 var deviceRouter = require("./devices.route");
 
 module.exports = {
-  async function(topic, payload, packet) {
+  async function(topic, payload, packet, semaphore) {
     try {
-      const header_topic = topic.split('/').slice(0,2).join('/');
+      const header_topic = topic.split("/").slice(0, 2).join("/");
       //const body_topic = topic.split('/').slice(2).join('/');
       //console.log(JSON.parse(payload.toString()));
       //console.log(`Topic: ${topic}, Message: ${payload}, QoS: ${packet.qos}`);
@@ -37,7 +37,12 @@ module.exports = {
           // routing for friendly name of devices
           var deviceRoute = topic;
           console.log(deviceRoute);
-          deviceRouter.function(deviceRoute, JSON.parse(payload.toString()));
+          deviceRouter.function(
+            deviceRoute,
+            JSON.parse(payload.toString()),
+            semaphore
+          );
+
           break;
         }
       }

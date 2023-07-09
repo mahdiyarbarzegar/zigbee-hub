@@ -1,5 +1,6 @@
 const DevicesController = require("../../controller/devices.controller");
 const NetworkController = require("../../controller/network.controller");
+const ScenarioController = require("../../controller/scenario.controller");
 
 var deviceRouter = require("./devices.zh.route");
 
@@ -15,7 +16,7 @@ module.exports = {
           NetworkController.permitJoin(JSON.parse(payload.toString()));
           break;
         }
-        case "network/on_off":{
+        case "network/on_off": {
           console.log(JSON.parse(payload.toString()));
           NetworkController.onOffModule(JSON.parse(payload.toString()));
           break;
@@ -24,9 +25,19 @@ module.exports = {
           NetworkController.restart();
           break;
         }
-        case "group/modify":{
+        case "group/modify": {
           console.log(JSON.parse(payload.toString()));
           NetworkController.modifyGroupName(JSON.parse(payload.toString()));
+          break;
+        }
+        case "smart/add": {
+          console.log(JSON.parse(payload.toString()));
+          ScenarioController.addScenario(JSON.parse(payload.toString()));
+          break;
+        }
+        case "smart/delete": {
+          console.log(JSON.parse(payload.toString()));
+          ScenarioController.deleteScenario(JSON.parse(payload.toString()));
           break;
         }
         default: {
