@@ -206,8 +206,10 @@ class DevicesController {
               ? payload[item].supported
               : null,
             isRemoved: false,
-            model: payload[item].definition.hasOwnProperty("model")
-              ? payload[item].definition.model
+            model: payload[item].hasOwnProperty("definition")
+              ? payload[item].definition.hasOwnProperty("model")
+                ? payload[item].definition.model
+                : null
               : null,
             modelID: payload[item].hasOwnProperty("model_id")
               ? payload[item].model_id
@@ -215,8 +217,10 @@ class DevicesController {
             manufacturer: payload[item].hasOwnProperty("manufacturer")
               ? payload[item].manufacturer
               : null,
-            vendor: payload[item].definition.hasOwnProperty("vendor")
-              ? payload[item].definition.vendor
+            vendor: payload[item].hasOwnProperty("definition")
+              ? payload[item].definition.hasOwnProperty("vendor")
+                ? payload[item].definition.vendor
+                : null
               : null,
             powerSource: payload[item].hasOwnProperty("power_source")
               ? payload[item].power_source
@@ -224,8 +228,10 @@ class DevicesController {
             type: payload[item].hasOwnProperty("type")
               ? payload[item].type
               : null,
-            description: payload[item].definition.hasOwnProperty("description")
-              ? payload[item].definition.description
+            description: payload[item].hasOwnProperty("definition")
+              ? payload[item].definition.hasOwnProperty("description")
+                ? payload[item].definition.description
+                : null
               : null,
           });
 
