@@ -16,23 +16,27 @@ const { SCENARION_CONSTANT } = require("../utils/scenario.utils");
 
 const __prefix_z2m_topic = `${process.env.BROKER_MAIN_TOPIC}/`;
 
-module.exports = async function (semaphore) {
+module.exports = async function (scenario_smph, deviceList_smph) {
   try {
     const taskTimer = setInterval(
       function () {
-        semaphore.acquire().then(() => {
-          smartScenario_Task();
+        scenario_smph.acquire().then(() => {
+          deviceList_smph.acquire().then(() => {
+            smartScenario_Task();
+            deviceList_smph.release();
+          });
         });
       },
       100,
-      semaphore
+      scenario_smph,
+      deviceList_smph
     );
     const taskTrigger = setInterval(
       function () {
-        semaphore.release();
+        scenario_smph.release();
       },
       10000,
-      semaphore
+      scenario_smph
     );
   } catch (error) {
     console.log(error);

@@ -5,7 +5,7 @@ var responseRouter = require("./response.route");
 var deviceRouter = require("./devices.route");
 
 module.exports = {
-  async function(topic, payload, packet, semaphore) {
+  async function(topic, payload, packet, scenario_smph, deviceList_smph) {
     try {
       const header_topic = topic.split("/").slice(0, 2).join("/");
       //const body_topic = topic.split('/').slice(2).join('/');
@@ -19,7 +19,10 @@ module.exports = {
         }
         case "bridge/devices": {
           console.log("bridge/devices");
-          await DevicesController.updateDevices(JSON.parse(payload.toString()));
+          deviceList_smph.acquire().then(() => {
+            DevicesController.updateDevices(JSON.parse(payload.toString()));
+            deviceList_smph.release();
+          });
           break;
         }
         case "bridge/event": {
@@ -40,7 +43,7 @@ module.exports = {
           deviceRouter.function(
             deviceRoute,
             JSON.parse(payload.toString()),
-            semaphore
+            scenario_smph
           );
 
           break;
