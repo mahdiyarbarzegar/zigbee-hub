@@ -19,7 +19,7 @@ module.exports = {
         }
         case "bridge/devices": {
           console.log("bridge/devices");
-          DevicesController.updateDevices(JSON.parse(payload.toString()));
+          await DevicesController.updateDevices(JSON.parse(payload.toString()));
           break;
         }
         case "bridge/event": {
