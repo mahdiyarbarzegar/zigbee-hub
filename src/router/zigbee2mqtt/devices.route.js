@@ -5,7 +5,7 @@ const {
 } = require("../../model/devices.entity");
 
 module.exports = {
-  async function(deviceRoute, payload, semaphore) {
+  async function(deviceRoute, payload, scenario_smph) {
     for (devName of MDM_DEVICE_LIST.mdmDEVList) {
       if (deviceRoute == devName) {
         for (item in MDM_DATABASE_MODEL.memDATAHISModel) {
@@ -14,7 +14,7 @@ module.exports = {
             deviceRoute + "_DataHis"
           ) {
             DevicesController.getDataDevice(deviceRoute, item, payload);
-            semaphore.release();
+            scenario_smph.release();
           }
         }
       } else if (deviceRoute == devName + "/availability") {
