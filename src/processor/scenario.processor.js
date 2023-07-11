@@ -22,8 +22,9 @@ module.exports = async function (scenario_smph, deviceList_smph) {
       function () {
         scenario_smph.acquire().then(() => {
           deviceList_smph.acquire().then(() => {
-            smartScenario_Task();
-            deviceList_smph.release();
+            smartScenario_Task().then(() => {
+              deviceList_smph.release();
+            });
           });
         });
       },

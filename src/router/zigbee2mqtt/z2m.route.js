@@ -20,8 +20,11 @@ module.exports = {
         case "bridge/devices": {
           console.log("bridge/devices");
           deviceList_smph.acquire().then(() => {
-            DevicesController.updateDevices(JSON.parse(payload.toString()));
-            deviceList_smph.release();
+            DevicesController.updateDevices(
+              JSON.parse(payload.toString())
+            ).then(() => {
+              deviceList_smph.release();
+            });
           });
           break;
         }
