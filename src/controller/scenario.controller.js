@@ -22,7 +22,6 @@ class ScenarioController {
       let scenario = await mdmSmartScenario.create({
         isActive: false,
         title: data.title,
-        hasExpiration: data.hasExpiration,
         expireAt: data.expireAt,
         isExpired: false,
       });
