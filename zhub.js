@@ -1,41 +1,23 @@
-const mqtt = require("mqtt"); // require mqtt
 require("dotenv").config();
 
-const client = mqtt.connect([
-  { host: process.env.HOST, port: process.env.PORT },
-]); // create a client
+const mqtt = require("mqtt"); // require mqtt
+const Semaphore = require("./src/utils/semaphore.utils");
+const Broker = require("./src/broker/mqtt.broker");
+var Event = require("./src/broker/event.broker");
+const ScenarioProcessor = require("./src/processor/scenario.processor");
 
-client.on("connect", function (connack) {
-  console.log(`Connected to the broker.`);
+let scenario_smph = new Semaphore.Semaphore(1);
+let deviceList_smph = new Semaphore.Semaphore(1);
 
-  // Subscribe to a topic named testtopic with QoS 0
-  client.subscribe(
-    `${process.env.BROKER_MAIN_TOPIC}/#`,
-    { qos: 0 },
-    function (error, granted) {
-      if (error) {
-        console.log(error);
-      } else {
-        console.log(`${granted[0].topic} was subscribed`);
-      }
-    }
-  );
+const url = `mqtt://${process.env.HOST}:${process.env.PORT}`;
+
+const options = {
+  clean: true,
+  connectTimeout: 4000,
+};
+
+Broker.connect(url, options).then((client) => {
+  Event(client, scenario_smph, deviceList_smph);
 });
 
-client.on("reconnect", function () {
-  console.log("Reconnecting...");
-});
-
-client.on("close", function () {
-  console.log("Disconnected");
-});
-
-client.on("error", function (error) {
-  console.log(error);
-});
-
-var app = require("./src/broker/route");
-
-client.on("message", function (topic, payload, packet) {
-  app.router(topic, payload, packet);
-});
+ScenarioProcessor(scenario_smph, deviceList_smph);

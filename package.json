@@ -12,6 +12,7 @@
     "config": "node config.js"
   },
   "dependencies": {
+    "@codevor/js-semaphore": "^0.3.0",
     "body-parser": "^1.20.2",
     "crypto-js": "^4.1.1",
     "delay": "^5.0.0",
@@ -20,11 +21,13 @@
     "glob": "^9.3.4",
     "jsonschema": "^1.4.1",
     "log4js": "^6.9.1",
+    "module": "^1.2.5",
     "mqtt": "^4.3.7",
     "multiparty": "^4.2.3",
     "path": "^0.12.7",
     "sequelize": "^6.30.0",
     "sqlite3": "^5.1.6",
+    "typescript": "^5.1.6",
     "validator": "^13.9.0"
   },
   "devDependencies": {
