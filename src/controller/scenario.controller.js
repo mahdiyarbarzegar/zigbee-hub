@@ -23,6 +23,7 @@ class ScenarioController {
         isActive: false,
         title: data.title,
         expireAt: data.expireAt,
+        isExpired: false,
       });
 
       for (const item of data.ifPart) {
