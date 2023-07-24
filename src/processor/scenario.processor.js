@@ -67,7 +67,7 @@ async function smartScenario_Task() {
   for (const senario of scenario_list) {
     if (senario.isExpired) continue;
 
-    if (senario.hasExpiration) {
+    if (senario.expireAt != null) {
       let expireDate = new Date(senario.expireAt);
 
       if (nowDate > expireDate) {
@@ -151,18 +151,26 @@ async function smartScenario_Task() {
         }
       } else if (ifPart.type == SCENARION_CONSTANT.CSTR_TYPE.TIME) {
         if (ifPart.timeType == SCENARION_CONSTANT.CSTR_TIME_TYPE.DAILY) {
-          if (
-            ifPart.timeStart <= nowDate.getHours() &&
-            ifPart.timeEnd > nowDate.getHours()
-          )
-            conditionStatus = true;
+          const timeStart = new Date();
+          const timeEnd = new Date();
+          timeStart.setHours(ifPart.timeStart.split(":")[0]);
+          timeStart.setMinutes(ifPart.timeStart.split(":")[1]);
+          timeEnd.setHours(ifPart.timeEnd.split(":")[0]);
+          timeEnd.setMinutes(ifPart.timeEnd.split(":")[1]);
+          if (timeStart <= nowDate && timeEnd > nowDate) conditionStatus = true;
           else conditionStatus = false;
         } else if (
           ifPart.timeType == SCENARION_CONSTANT.CSTR_TIME_TYPE.WEEKLY
         ) {
+          // local date day: 0 to 6 equal to saturday to friday
+          const dayStart = ifPart.timeStart - 1;
+          if (dayStart == -1) dayStart = 6;
+          const dayEnd = ifPart.timeEnd - 1;
+          if (dayEnd == -1) dayEnd = 6;
+          // javascript date day: 0 to 6 equal to sunday to saturday
           if (
-            ifPart.timeStart <= nowDate.getDay() &&
-            ifPart.timeEnd >= nowDate.getDay()
+            dayStart <= nowDate.getDay() ||
+            dayEnd >= nowDate.getDay()
           )
             conditionStatus = true;
           else conditionStatus = false;
