@@ -164,9 +164,9 @@ async function smartScenario_Task() {
           ifPart.timeType == SCENARION_CONSTANT.CSTR_TIME_TYPE.WEEKLY
         ) {
           // local date day: 0 to 6 equal to saturday to friday
-          const dayStart = Number(ifPart.timeStart) - 1;
+          let dayStart = Number(ifPart.timeStart) - 1;
           if (dayStart == -1) dayStart = 6;
-          const dayEnd = Number(ifPart.timeEnd) - 1;
+          let dayEnd = Number(ifPart.timeEnd) - 1;
           if (dayEnd == -1) dayEnd = 6;
           // javascript date day: 0 to 6 equal to sunday to saturday
           if (dayStart <= nowDate.getDay() || dayEnd >= nowDate.getDay())
