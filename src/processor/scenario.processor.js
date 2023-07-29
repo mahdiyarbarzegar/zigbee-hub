@@ -72,7 +72,7 @@ async function smartScenario_Task() {
 
       if (nowDate > expireDate) {
         await mdmSmartScenario.update(
-          { isExpired: true },
+          { isExpired: true, isActive: false },
           { where: { id: senario.id } }
         );
 
@@ -80,10 +80,10 @@ async function smartScenario_Task() {
       }
     }
 
-    let ifCondition = true;
+    let conditionStatus = [];
+    let sensorStatus = true;
     for (const ifPart of senario.ifScenario) {
-      let sensorStatus = true;
-      let conditionStatus = false;
+      conditionStatus.push(false);
 
       if (ifPart.type == SCENARION_CONSTANT.CSTR_TYPE.SENSOR) {
         for (item in MDM_DATABASE_MODEL.memDATAHISModel) {
@@ -116,34 +116,34 @@ async function smartScenario_Task() {
                 SCENARION_CONSTANT.CSTR_PROPERTY_OPERATOR.EQ
               ) {
                 if (ifPart.numValue == fvalue[ifPart.property])
-                  conditionStatus = true;
-                else conditionStatus = false;
+                  conditionStatus[conditionStatus.length - 1] = true;
+                else conditionStatus[conditionStatus.length - 1] = false;
               } else if (
                 ifPart.propertyOperator ==
                 SCENARION_CONSTANT.CSTR_PROPERTY_OPERATOR.GT
               ) {
                 if (ifPart.numValue > fvalue[ifPart.property])
-                  conditionStatus = true;
-                else conditionStatus = false;
+                  conditionStatus[conditionStatus.length - 1] = true;
+                else conditionStatus[conditionStatus.length - 1] = false;
               } else if (
                 ifPart.propertyOperator ==
                 SCENARION_CONSTANT.CSTR_PROPERTY_OPERATOR.LT
               ) {
                 if (ifPart.numValue < fvalue[ifPart.property])
-                  conditionStatus = true;
-                else conditionStatus = false;
+                  conditionStatus[conditionStatus.length - 1] = true;
+                else conditionStatus[conditionStatus.length - 1] = false;
               } else if (
                 ifPart.propertyOperator ==
                 SCENARION_CONSTANT.CSTR_PROPERTY_OPERATOR.NE
               ) {
                 if (ifPart.numValue != fvalue[ifPart.property])
-                  conditionStatus = true;
-                else conditionStatus = false;
+                  conditionStatus[conditionStatus.length - 1] = true;
+                else conditionStatus[conditionStatus.length - 1] = false;
               }
             } else if (ifPart.propertyType == "binary") {
               if (ifPart.binValue == fvalue[ifPart.property])
-                conditionStatus = true;
-              else conditionStatus = false;
+                conditionStatus[conditionStatus.length - 1] = true;
+              else conditionStatus[conditionStatus.length - 1] = false;
             }
 
             break;
@@ -157,38 +157,38 @@ async function smartScenario_Task() {
           timeStart.setMinutes(ifPart.timeStart.split(":")[1]);
           timeEnd.setHours(ifPart.timeEnd.split(":")[0]);
           timeEnd.setMinutes(ifPart.timeEnd.split(":")[1]);
-          if (timeStart <= nowDate && timeEnd > nowDate) conditionStatus = true;
-          else conditionStatus = false;
+          if (timeStart <= nowDate && timeEnd > nowDate)
+            conditionStatus[conditionStatus.length - 1] = true;
+          else conditionStatus[conditionStatus.length - 1] = false;
         } else if (
           ifPart.timeType == SCENARION_CONSTANT.CSTR_TIME_TYPE.WEEKLY
         ) {
           // local date day: 0 to 6 equal to saturday to friday
-          const dayStart = ifPart.timeStart - 1;
+          const dayStart = Number(ifPart.timeStart) - 1;
           if (dayStart == -1) dayStart = 6;
-          const dayEnd = ifPart.timeEnd - 1;
+          const dayEnd = Number(ifPart.timeEnd) - 1;
           if (dayEnd == -1) dayEnd = 6;
           // javascript date day: 0 to 6 equal to sunday to saturday
-          if (
-            dayStart <= nowDate.getDay() ||
-            dayEnd >= nowDate.getDay()
-          )
-            conditionStatus = true;
-          else conditionStatus = false;
+          if (dayStart <= nowDate.getDay() || dayEnd >= nowDate.getDay())
+            conditionStatus[conditionStatus.length - 1] = true;
+          else conditionStatus[conditionStatus.length - 1] = false;
         }
       }
-
-      // Composite condition logic
-      if (ifPart.logic == SCENARION_CONSTANT.CSTR_LOGIC.AND)
-        ifCondition &= conditionStatus;
-      else if (ifPart.logic == SCENARION_CONSTANT.CSTR_LOGIC.OR)
-        ifCondition |= conditionStatus;
-      else ifCondition &= conditionStatus;
-
-      if (sensorStatus == false) {
-        ifCondition = false;
-        break;
-      }
     }
+
+    // Composite condition logic
+    let ifCondition = conditionStatus[0];
+    console.log(`condition array: ${conditionStatus}`);
+    for (let i = 1; i < conditionStatus.length; i++) {
+      ifCondition =
+        senario.ifScenario[i].logic == SCENARION_CONSTANT.CSTR_LOGIC.AND
+          ? ifCondition & conditionStatus[i]
+          : senario.ifScenario[i].logic == SCENARION_CONSTANT.CSTR_LOGIC.OR
+          ? ifCondition | conditionStatus[i]
+          : true;
+    }
+
+    if (sensorStatus == false) ifCondition = false;
 
     if (ifCondition) {
       for (const thenPart of senario.thenScenario) {
