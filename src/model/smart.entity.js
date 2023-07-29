@@ -40,8 +40,8 @@ const mdmIfPartScenario = sequelize.define(
     numValue: { type: DataTypes.INTEGER },
     binValue: { type: DataTypes.STRING },
     timeType: { type: DataTypes.INTEGER },
-    timeStart: { type: DataTypes.INTEGER },
-    timeEnd: { type: DataTypes.INTEGER },
+    timeStart: { type: DataTypes.STRING },
+    timeEnd: { type: DataTypes.STRING },
   },
   { freezeTableName: true }
 );
