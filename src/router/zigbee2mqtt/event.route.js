@@ -17,16 +17,14 @@ module.exports = {
         break;
       }
       case "device_announce": {
+        DevicesController.announcedDevice(
+          payload.data.friendly_name,
+          payload.data.ieee_address
+        );
         break;
       }
       case "device_interview": {
-        if (payload.data.status == "successful") {
-          DevicesController.interviewedDevice(
-            payload.data.friendly_name,
-            payload.data.ieee_address,
-            payload.data.definition.model
-          );
-        }
+        DevicesController.interviewedDevice(payload.data);
         break;
       }
       case "device_leave": {

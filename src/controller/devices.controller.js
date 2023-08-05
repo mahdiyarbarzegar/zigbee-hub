@@ -306,7 +306,7 @@ class DevicesController {
 
       console.log(`Device ${friendlyName} is ${payload.state}.`);
 
-      MDM_DATABASE_MODEL.mdmDEVOVModel.update(
+      await MDM_DATABASE_MODEL.mdmDEVOVModel.update(
         {
           status: state,
           isRemoved: false,
@@ -322,9 +322,10 @@ class DevicesController {
 
   async joinedDevice(friendlyName, ieeeAdd) {
     try {
-      MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
+      await MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
         ieeeAdd: ieeeAdd,
         friendlyName: friendlyName,
+        status: true,
         isRemoved: false,
       });
 
@@ -334,36 +335,61 @@ class DevicesController {
     }
   }
 
-  async interviewedDevice(friendlyName, ieeeAdd, model) {
+  async announcedDevice(friendlyName, ieeeAdd) {
     try {
-      MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
+      await MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
         ieeeAdd: ieeeAdd,
         friendlyName: friendlyName,
+        status: true,
         isRemoved: false,
-        verified: false,
       });
 
-      const message = { ieeeAdd: ieeeAdd, model: model };
+      console.log(`Device ${ieeeAdd} joined.`);
+    } catch (error) {
+      console.log(error);
+    }
+  }
 
-      Broker.publish(
-        __prefix_server_topic + "event/device_joined",
-        JSON.stringify(message),
-        0,
-        false,
-        function (error) {
-          if (error) {
-            console.log(error);
-          } else {
-            console.log(
-              `Device_joined event of device ${model} published successfully.`
-            );
+  async interviewedDevice(data) {
+    try {
+      if (data.status == "successful") {
+        await MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
+          ieeeAdd: data.ieeeAdd,
+          friendlyName: data.friendlyName,
+          model: data.model,
+          status: true,
+          isRemoved: false,
+        });
+
+        const message = { ieeeAdd: data.ieeeAdd, model: data.model };
+
+        Broker.publish(
+          __prefix_server_topic + "event/device_joined",
+          JSON.stringify(message),
+          0,
+          false,
+          function (error) {
+            if (error) {
+              console.log(error);
+            } else {
+              console.log(
+                `Device_joined event of device ${data.model} published successfully.`
+              );
+            }
           }
-        }
-      );
+        );
 
-      networkController.permitJoinStatic("false");
+        networkController.permitJoinStatic("false");
 
-      console.log(`Device ${ieeeAdd} intreviewed.`);
+        console.log(`Device ${data.ieeeAdd} intreviewed successfully.`);
+      } else if (data.status == "failed") {
+        await MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
+          ieeeAdd: data.ieeeAdd,
+          friendlyName: data.friendlyName,
+          status: false,
+          isRemoved: true,
+        });
+      }
     } catch (error) {
       console.log(error);
     }
@@ -372,10 +398,9 @@ class DevicesController {
   async leaveDevice(ieeeAdd, friendlyName) {
     try {
       console.log(`Device ${ieeeAdd} leaved the network.`);
-      MDM_DATABASE_MODEL.mdmDEVOVModel.update(
+      await MDM_DATABASE_MODEL.mdmDEVOVModel.update(
         {
           status: false,
-          verified: false,
           isRemoved: true,
         },
         {
@@ -393,7 +418,7 @@ class DevicesController {
 
       if (status == "ok") {
         let friendlyName = payload.data.id;
-        MDM_DATABASE_MODEL.mdmDEVOVModel.update(
+        await MDM_DATABASE_MODEL.mdmDEVOVModel.update(
           {
             status: false,
             verified: false,
@@ -416,7 +441,6 @@ class DevicesController {
       let fdev = await MDM_DATABASE_MODEL.mdmDEVOVModel.update(
         {
           verified: true,
-          isRemoved: false,
         },
         {
           where: { friendlyName: friendlyName },
