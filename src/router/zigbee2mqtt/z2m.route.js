@@ -8,9 +8,6 @@ module.exports = {
   async function(topic, payload, packet, scenario_smph, deviceList_smph) {
     try {
       const header_topic = topic.split("/").slice(0, 2).join("/");
-      //const body_topic = topic.split('/').slice(2).join('/');
-      //console.log(JSON.parse(payload.toString()));
-      //console.log(`Topic: ${topic}, Message: ${payload}, QoS: ${packet.qos}`);
 
       switch (header_topic) {
         case "bridge/info": {
@@ -30,24 +27,40 @@ module.exports = {
         }
         case "bridge/event": {
           console.log("bridge/event");
-          eventRouter.function(JSON.parse(payload.toString()));
+          deviceList_smph.acquire().then(() => {
+            eventRouter.function(JSON.parse(payload.toString())).then(() => {
+              deviceList_smph.release();
+            });
+          });
           break;
         }
         case "bridge/response": {
           var respTopic = topic.split("/").slice(2).join("/");
           console.log(respTopic);
-          responseRouter.function(respTopic, JSON.parse(payload.toString()));
+          deviceList_smph.acquire().then(() => {
+            responseRouter
+              .function(respTopic, JSON.parse(payload.toString()))
+              .then(() => {
+                deviceList_smph.release();
+              });
+          });
           break;
         }
         default: {
           // routing for friendly name of devices
           var deviceRoute = topic;
           console.log(deviceRoute);
-          deviceRouter.function(
-            deviceRoute,
-            JSON.parse(payload.toString()),
-            scenario_smph
-          );
+          deviceList_smph.acquire().then(() => {
+            deviceRouter
+              .function(
+                deviceRoute,
+                JSON.parse(payload.toString()),
+                scenario_smph
+              )
+              .then(() => {
+                deviceList_smph.release();
+              });
+          });
 
           break;
         }

@@ -21,7 +21,6 @@ module.exports = {
         console.log(payload);
         let friendlyName = deviceRoute.split("/")[0];
         DevicesController.getAvailability(friendlyName, payload);
-        //semaphore.release();
       }
     }
   },
