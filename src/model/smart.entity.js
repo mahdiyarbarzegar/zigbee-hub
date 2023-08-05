@@ -30,7 +30,7 @@ const mdmIfPartScenario = sequelize.define(
       primaryKey: true,
       unique: true,
     },
-
+    //row: { type: DataTypes.INTEGER, defaultValue: 0 },
     logic: { type: DataTypes.INTEGER },
     type: { type: DataTypes.INTEGER },
     ieeeAdd: { type: DataTypes.STRING },
