@@ -354,14 +354,17 @@ class DevicesController {
     try {
       if (data.status == "successful") {
         await MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
-          ieeeAdd: data.ieeeAdd,
-          friendlyName: data.friendlyName,
-          model: data.model,
+          ieeeAdd: data.ieee_address,
+          friendlyName: data.friendly_name,
+          model: data.definition.model,
           status: true,
           isRemoved: false,
         });
 
-        const message = { ieeeAdd: data.ieeeAdd, model: data.model };
+        const message = {
+          ieeeAdd: data.ieee_address,
+          model: data.definition.model,
+        };
 
         Broker.publish(
           __prefix_server_topic + "event/device_joined",
@@ -373,7 +376,7 @@ class DevicesController {
               console.log(error);
             } else {
               console.log(
-                `Device_joined event of device ${data.model} published successfully.`
+                `Device_joined event of device ${data.definition.model} published successfully.`
               );
             }
           }
@@ -381,11 +384,11 @@ class DevicesController {
 
         networkController.permitJoinStatic("false");
 
-        console.log(`Device ${data.ieeeAdd} intreviewed successfully.`);
+        console.log(`Device ${data.ieee_address} intreviewed successfully.`);
       } else if (data.status == "failed") {
         await MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
-          ieeeAdd: data.ieeeAdd,
-          friendlyName: data.friendlyName,
+          ieeeAdd: data.ieee_address,
+          friendlyName: data.friendly_name,
           status: false,
           isRemoved: true,
         });
