@@ -54,17 +54,19 @@ async function smartScenario_Task() {
       {
         model: mdmIfPartScenario,
         as: "ifScenario",
-        order: [["createdAt", "DESC"]],
+        separate: true,
+        order: [["createdAt", "ASC"]],
       },
       {
         model: mdmThenPartScenario,
         as: "thenScenario",
-        order: [["createdAt", "DESC"]],
       },
     ],
   });
 
   for (const senario of scenario_list) {
+    console.log(senario.toJSON());
+
     if (senario.isExpired) continue;
 
     if (senario.expireAt != null) {
@@ -178,7 +180,6 @@ async function smartScenario_Task() {
 
     // Composite condition logic
     let ifCondition = conditionStatus[0];
-    console.log(`condition array: ${conditionStatus}`);
     for (let i = 1; i < conditionStatus.length; i++) {
       ifCondition =
         senario.ifScenario[i].logic == SCENARION_CONSTANT.CSTR_LOGIC.AND
@@ -203,20 +204,21 @@ async function smartScenario_Task() {
             );
 
             if (fvalue == null) sendCommand = true;
+            else {
+              console.log(fvalue[thenPart.property]);
 
-            console.log(fvalue[thenPart.property]);
+              if (thenPart.propertyType == "numeric") {
+                if (fvalue[thenPart.property] != thenPart.numValue)
+                  sendCommand = true;
+                else sendCommand = false;
+              } else if (thenPart.propertyType == "binary") {
+                if (fvalue[thenPart.property] != thenPart.binValue)
+                  sendCommand = true;
+                else sendCommand = false;
+              }
 
-            if (thenPart.propertyType == "numeric") {
-              if (fvalue[thenPart.property] != thenPart.numValue)
-                sendCommand = true;
-              else sendCommand = false;
-            } else if (thenPart.propertyType == "binary") {
-              if (fvalue[thenPart.property] != thenPart.binValue)
-                sendCommand = true;
-              else sendCommand = false;
+              break;
             }
-
-            break;
           }
         }
 
