@@ -444,6 +444,7 @@ class DevicesController {
       let fdev = await MDM_DATABASE_MODEL.mdmDEVOVModel.update(
         {
           verified: true,
+          name: friendlyName,
         },
         {
           where: { friendlyName: friendlyName },
