@@ -330,32 +330,36 @@ class DevicesController {
           isRemoved: false,
         })
         .then(([instance, created]) => {
-          if (created == false && instance.model != null) {
-            const message = {
-              ieeeAdd: instance.ieeeAdd,
-              model: instance.model,
-            };
+          MDM_DATABASE_MODEL.mdmDEVOVModel
+            .findOne({
+              where: { ieeeAdd: ieeeAdd },
+            })
+            .then((resp) => {
+              if (resp.model != null) {
+                const message = {
+                  ieeeAdd: resp.ieeeAdd,
+                  model: resp.model,
+                };
 
-            Broker.publish(
-              __prefix_server_topic + "event/device_joined",
-              JSON.stringify(message),
-              0,
-              false,
-              function (error) {
-                if (error) {
-                  console.log(error);
-                } else {
-                  console.log(
-                    `Device_joined event of device ${instance.model} published successfully.`
-                  );
-                }
-              }
-            );
+                Broker.publish(
+                  __prefix_server_topic + "event/device_joined",
+                  JSON.stringify(message),
+                  0,
+                  false,
+                  function (error) {
+                    if (error) {
+                      console.log(error);
+                    } else {
+                      console.log(
+                        `Device_joined event of device ${resp.model} published successfully in joined device stage.`
+                      );
+                    }
+                  }
+                );
 
-            networkController.permitJoinStatic("false");
-          } else {
-            console.log(`Device ${ieeeAdd} joined.`);
-          }
+                networkController.permitJoinStatic("false");
+              } else console.log(`Device ${ieeeAdd} joined.`);
+            });
         });
     } catch (error) {
       console.log(error);
@@ -372,32 +376,36 @@ class DevicesController {
           isRemoved: false,
         })
         .then(([instance, created]) => {
-          if (created == false && instance.model != null) {
-            const message = {
-              ieeeAdd: instance.ieeeAdd,
-              model: instance.model,
-            };
+          MDM_DATABASE_MODEL.mdmDEVOVModel
+            .findOne({
+              where: { ieeeAdd: ieeeAdd },
+            })
+            .then((resp) => {
+              if (resp.model != null) {
+                const message = {
+                  ieeeAdd: resp.ieeeAdd,
+                  model: resp.model,
+                };
 
-            Broker.publish(
-              __prefix_server_topic + "event/device_joined",
-              JSON.stringify(message),
-              0,
-              false,
-              function (error) {
-                if (error) {
-                  console.log(error);
-                } else {
-                  console.log(
-                    `Device_joined event of device ${instance.model} published successfully.`
-                  );
-                }
-              }
-            );
+                Broker.publish(
+                  __prefix_server_topic + "event/device_joined",
+                  JSON.stringify(message),
+                  0,
+                  false,
+                  function (error) {
+                    if (error) {
+                      console.log(error);
+                    } else {
+                      console.log(
+                        `Device_joined event of device ${resp.model} published successfully in announce device stage.`
+                      );
+                    }
+                  }
+                );
 
-            networkController.permitJoinStatic("false");
-          } else {
-            console.log(`Device ${ieeeAdd} joined.`);
-          }
+                networkController.permitJoinStatic("false");
+              } else console.log(`Device ${ieeeAdd} joined.`);
+            });
         });
     } catch (error) {
       console.log(error);
@@ -495,15 +503,13 @@ class DevicesController {
 
   async verifyDevice(friendlyName) {
     try {
-      let fdev = await MDM_DATABASE_MODEL.mdmDEVOVModel.update(
-        {
-          verified: true,
-          name: friendlyName,
-        },
-        {
-          where: { friendlyName: friendlyName },
-        }
-      );
+      let fdev = await MDM_DATABASE_MODEL.mdmDEVOVModel.findOne({
+        where: { friendlyName: friendlyName },
+      });
+
+      fdev.verified = true;
+      if (fdev.name == null) fdev.name = friendlyName;
+      await fdev.save();
 
       if (fdev != null) {
         console.log(`Device ${friendlyName} has been successfully verified.`);
