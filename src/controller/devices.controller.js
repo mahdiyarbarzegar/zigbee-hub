@@ -503,13 +503,14 @@ class DevicesController {
 
   async verifyDevice(friendlyName) {
     try {
-      let fdev = await MDM_DATABASE_MODEL.mdmDEVOVModel.findOne({
-        where: { friendlyName: friendlyName },
-      });
-
-      fdev.verified = true;
-      if (fdev.name == null) fdev.name = friendlyName;
-      await fdev.save();
+      let fdev = await MDM_DATABASE_MODEL.mdmDEVOVModel.update(
+        {
+          verified: true,
+        },
+        {
+          where: { friendlyName: friendlyName },
+        }
+      );
 
       if (fdev != null) {
         console.log(`Device ${friendlyName} has been successfully verified.`);
