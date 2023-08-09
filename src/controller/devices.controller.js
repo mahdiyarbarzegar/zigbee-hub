@@ -322,14 +322,45 @@ class DevicesController {
 
   async joinedDevice(friendlyName, ieeeAdd) {
     try {
-      await MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
-        ieeeAdd: ieeeAdd,
-        friendlyName: friendlyName,
-        status: true,
-        isRemoved: false,
-      });
+      await MDM_DATABASE_MODEL.mdmDEVOVModel
+        .upsert({
+          ieeeAdd: ieeeAdd,
+          friendlyName: friendlyName,
+          status: true,
+          isRemoved: false,
+        })
+        .then(([instance, created]) => {
+          MDM_DATABASE_MODEL.mdmDEVOVModel
+            .findOne({
+              where: { ieeeAdd: ieeeAdd },
+            })
+            .then((resp) => {
+              if (resp.model != null) {
+                const message = {
+                  ieeeAdd: resp.ieeeAdd,
+                  model: resp.model,
+                };
 
-      console.log(`Device ${ieeeAdd} joined.`);
+                Broker.publish(
+                  __prefix_server_topic + "event/device_joined",
+                  JSON.stringify(message),
+                  0,
+                  false,
+                  function (error) {
+                    if (error) {
+                      console.log(error);
+                    } else {
+                      console.log(
+                        `Device_joined event of device ${resp.model} published successfully in joined device stage.`
+                      );
+                    }
+                  }
+                );
+
+                networkController.permitJoinStatic("false");
+              } else console.log(`Device ${ieeeAdd} joined.`);
+            });
+        });
     } catch (error) {
       console.log(error);
     }
@@ -337,14 +368,45 @@ class DevicesController {
 
   async announcedDevice(friendlyName, ieeeAdd) {
     try {
-      await MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
-        ieeeAdd: ieeeAdd,
-        friendlyName: friendlyName,
-        status: true,
-        isRemoved: false,
-      });
+      await MDM_DATABASE_MODEL.mdmDEVOVModel
+        .upsert({
+          ieeeAdd: ieeeAdd,
+          friendlyName: friendlyName,
+          status: true,
+          isRemoved: false,
+        })
+        .then(([instance, created]) => {
+          MDM_DATABASE_MODEL.mdmDEVOVModel
+            .findOne({
+              where: { ieeeAdd: ieeeAdd },
+            })
+            .then((resp) => {
+              if (resp.model != null) {
+                const message = {
+                  ieeeAdd: resp.ieeeAdd,
+                  model: resp.model,
+                };
 
-      console.log(`Device ${ieeeAdd} joined.`);
+                Broker.publish(
+                  __prefix_server_topic + "event/device_joined",
+                  JSON.stringify(message),
+                  0,
+                  false,
+                  function (error) {
+                    if (error) {
+                      console.log(error);
+                    } else {
+                      console.log(
+                        `Device_joined event of device ${resp.model} published successfully in announce device stage.`
+                      );
+                    }
+                  }
+                );
+
+                networkController.permitJoinStatic("false");
+              } else console.log(`Device ${ieeeAdd} joined.`);
+            });
+        });
     } catch (error) {
       console.log(error);
     }
@@ -441,15 +503,13 @@ class DevicesController {
 
   async verifyDevice(friendlyName) {
     try {
-      let fdev = await MDM_DATABASE_MODEL.mdmDEVOVModel.update(
-        {
-          verified: true,
-          name: friendlyName,
-        },
-        {
-          where: { friendlyName: friendlyName },
-        }
-      );
+      let fdev = await MDM_DATABASE_MODEL.mdmDEVOVModel.findOne({
+        where: { friendlyName: friendlyName },
+      });
+
+      fdev.verified = true;
+      if (fdev.name == null) fdev.name = friendlyName;
+      await fdev.save();
 
       if (fdev != null) {
         console.log(`Device ${friendlyName} has been successfully verified.`);
