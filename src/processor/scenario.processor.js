@@ -65,7 +65,7 @@ async function smartScenario_Task() {
   });
 
   for (const senario of scenario_list) {
-    console.log(senario.toJSON());
+    //console.log(senario.toJSON());
 
     if (senario.isExpired) continue;
 
@@ -74,7 +74,7 @@ async function smartScenario_Task() {
 
       if (nowDate > expireDate) {
         await mdmSmartScenario.update(
-          { isExpired: true, isActive: false },
+          { isExpired: true, active: false },
           { where: { id: senario.id } }
         );
 
@@ -103,7 +103,7 @@ async function smartScenario_Task() {
             ifPart.ieeeAdd + "_DataHis"
           ) {
             let fvalue = await MDM_DATABASE_MODEL.memDATAHISModel[item].findOne(
-              { order: [["createdAt", "DESC"]] }
+              { order: [["updatedAt", "DESC"]] }
             );
 
             if (fvalue == null) {
@@ -200,7 +200,7 @@ async function smartScenario_Task() {
             thenPart.ieeeAdd + "_DataHis"
           ) {
             let fvalue = await MDM_DATABASE_MODEL.memDATAHISModel[item].findOne(
-              { order: [["createdAt", "DESC"]] }
+              { order: [["updatedAt", "DESC"]] }
             );
 
             if (fvalue == null) sendCommand = true;

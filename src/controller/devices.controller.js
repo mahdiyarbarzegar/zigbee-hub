@@ -6,12 +6,44 @@ const {
   MDM_DEVICE_LIST,
 } = require("../model/devices.entity");
 const networkController = require("./network.controller");
+const { mdmSettingModel } = require("../model/setting.entity");
 
 const __prefix_z2m_topic = `${process.env.BROKER_MAIN_TOPIC}/`;
 const __prefix_server_topic = `${process.env.BROKER_SERVER_TOPIC}/`;
 
 class DevicesController {
   constructor() {}
+
+  async recNewTimeWindow(tableNum, timeWindow) {
+    let lastRecord = await MDM_DATABASE_MODEL.memDATAHISModel[tableNum].findOne(
+      {
+        order: [["createdAt", "DESC"]],
+      }
+    );
+
+    let resp = { record: true, lastRecId: null };
+
+    if (lastRecord == null) return resp;
+    if (timeWindow == 0 || timeWindow == null) return resp;
+
+    const nowTime = new Date();
+    const lastRecTime = new Date(lastRecord.updatedAt);
+
+    let nowTimeStamp = parseInt(
+      (nowTime.getHours() * 60 + nowTime.getMinutes()) / timeWindow
+    );
+
+    let lastRecTimeStamp = parseInt(
+      (lastRecTime.getHours() * 60 + lastRecTime.getMinutes()) / timeWindow
+    );
+
+    if (nowTimeStamp == lastRecTimeStamp) {
+      resp.record = false;
+      resp.lastRecId = lastRecord.id;
+
+      return resp;
+    } else return resp;
+  }
 
   async dataHistoryTableGenerate(friendlyName, exposes) {
     try {
@@ -280,17 +312,42 @@ class DevicesController {
         where: { friendlyName: friendlyName },
       });
 
-      if (fdev != null) {
+      let fset = await mdmSettingModel.findOne({
+        order: [["createdAt", "DESC"]],
+      });
+
+      if (fdev != null && fset != null) {
         if (fdev.verified == true) {
-          console.log(`payload for ${friendlyName} has been saved.`);
+          if (fset.saveDataTimeWindow) {
+            const resp = await this.recNewTimeWindow(tableNum, fset.timeWindow);
 
-          console.log(tableNum);
+            if (resp.record) {
+              console.log(`new record for ${friendlyName} has been saved.`);
 
-          MDM_DATABASE_MODEL.memDATAHISModel[tableNum].create(payload);
+              await MDM_DATABASE_MODEL.memDATAHISModel[tableNum].create(
+                payload
+              );
+            } else {
+              console.log(`last record for ${friendlyName} has been updated.`);
+
+              await MDM_DATABASE_MODEL.memDATAHISModel[tableNum].update(
+                payload,
+                {
+                  where: { id: resp.lastRecId },
+                }
+              );
+            }
+          } else {
+            console.log(`new record for ${friendlyName} has been saved.`);
+
+            await MDM_DATABASE_MODEL.memDATAHISModel[tableNum].create(payload);
+          }
+
+          //console.log(payload);
 
           fdev.status = true;
 
-          fdev.save();
+          await fdev.save();
         }
       }
     } catch (error) {

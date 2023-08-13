@@ -34,10 +34,6 @@ class ScenarioController {
       }
 
       await mdmIfPartScenario.bulkCreate(data.ifPart);
-      // for (let i = 0; i < data.ifPart.length; i++) {
-      //   data.ifPart[i]["row"] = i;
-      //   await mdmIfPartScenario.create(data.ifPart[i]);
-      // }
       await mdmThenPartScenario.bulkCreate(data.thenPart);
     } catch (error) {
       console.log(error);
