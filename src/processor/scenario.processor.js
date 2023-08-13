@@ -74,7 +74,7 @@ async function smartScenario_Task() {
 
       if (nowDate > expireDate) {
         await mdmSmartScenario.update(
-          { isExpired: true, isActive: false },
+          { isExpired: true, active: false },
           { where: { id: senario.id } }
         );
 

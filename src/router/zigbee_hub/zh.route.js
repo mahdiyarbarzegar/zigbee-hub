@@ -40,6 +40,11 @@ module.exports = {
           ScenarioController.deleteScenario(JSON.parse(payload.toString()));
           break;
         }
+        case "smart/active": {
+          console.log(JSON.parse(payload.toString()));
+          ScenarioController.activeScenario(JSON.parse(payload.toString()));
+          break;
+        }
         default: {
           // routing for friendly name of devices
           var deviceRoute = topic;
