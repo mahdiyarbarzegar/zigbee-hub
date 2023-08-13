@@ -13,7 +13,7 @@ const mdmSmartScenario = sequelize.define(
       primaryKey: true,
       unique: true,
     },
-    isActive: { type: DataTypes.BOOLEAN },
+    active: { type: DataTypes.BOOLEAN },
     title: { type: DataTypes.STRING },
     expireAt: { type: DataTypes.DATEONLY },
     isExpired: { type: DataTypes.BOOLEAN },
