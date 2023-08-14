@@ -1,16 +1,19 @@
 const DevicesController = require("../../controller/devices.controller");
 const NetworkController = require("../../controller/network.controller");
 const ScenarioController = require("../../controller/scenario.controller");
+const SettingController = require("../../controller/setting.controller");
 
 var deviceRouter = require("./devices.zh.route");
 
 module.exports = {
   async function(topic, payload, packet) {
     try {
-      //console.log(JSON.parse(payload.toString()));
-      //console.log(`Topic: ${topic}, Message: ${payload}, QoS: ${packet.qos}`);
-
       switch (topic) {
+        case "setting": {
+          console.log(JSON.parse(payload.toString()));
+          SettingController.submitSetting(JSON.parse(payload.toString()));
+          break;
+        }
         case "network/permit_join": {
           console.log(JSON.parse(payload.toString()));
           NetworkController.permitJoin(JSON.parse(payload.toString()));

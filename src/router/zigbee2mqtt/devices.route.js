@@ -14,7 +14,7 @@ module.exports = {
             deviceRoute + "_DataHis"
           ) {
             DevicesController.getDataDevice(deviceRoute, item, payload);
-            scenario_smph.release();
+            //scenario_smph.release();
           }
         }
       } else if (deviceRoute == devName + "/availability") {
