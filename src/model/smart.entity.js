@@ -18,7 +18,7 @@ const mdmSmartScenario = sequelize.define(
     expireAt: { type: DataTypes.DATEONLY },
     isExpired: {
       type: DataTypes.BOOLEAN,
-      defaultValue: true,
+      defaultValue: false,
       allowNull: false,
     },
   },

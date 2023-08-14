@@ -67,8 +67,6 @@ async function smartScenario_Task() {
   for (const senario of scenario_list) {
     //console.log(senario.toJSON());
 
-    if (senario.isExpired) continue;
-
     if (senario.expireAt != null) {
       let expireDate = new Date(senario.expireAt);
 
@@ -81,6 +79,9 @@ async function smartScenario_Task() {
         continue;
       }
     }
+
+    if (senario.isExpired) continue;
+    if (senario.active == false) continue;
 
     let conditionStatus = [];
     let sensorStatus = true;
