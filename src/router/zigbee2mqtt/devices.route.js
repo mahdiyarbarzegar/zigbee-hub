@@ -5,23 +5,26 @@ const {
 } = require("../../model/devices.entity");
 
 module.exports = {
-  async function(deviceRoute, payload, scenario_smph) {
-    for (devName of MDM_DEVICE_LIST.mdmDEVList) {
-      if (deviceRoute == devName) {
-        for (item in MDM_DATABASE_MODEL.memDATAHISModel) {
-          if (
-            MDM_DATABASE_MODEL.memDATAHISModel[item].name ==
-            deviceRoute + "_DataHis"
-          ) {
-            DevicesController.getDataDevice(deviceRoute, item, payload);
-            //scenario_smph.release();
+  async function(deviceRoute, payload) {
+    try {
+      for (devName of MDM_DEVICE_LIST.mdmDEVList) {
+        if (deviceRoute == devName) {
+          for (item in MDM_DATABASE_MODEL.memDATAHISModel) {
+            if (
+              MDM_DATABASE_MODEL.memDATAHISModel[item].name ==
+              deviceRoute + "_DataHis"
+            ) {
+              DevicesController.getDataDevice(deviceRoute, item, payload);
+            }
           }
+        } else if (deviceRoute == devName + "/availability") {
+          console.log(payload);
+          let friendlyName = deviceRoute.split("/")[0];
+          DevicesController.getAvailability(friendlyName, payload);
         }
-      } else if (deviceRoute == devName + "/availability") {
-        console.log(payload);
-        let friendlyName = deviceRoute.split("/")[0];
-        DevicesController.getAvailability(friendlyName, payload);
       }
+    } catch (error) {
+      console.log(error);
     }
   },
 };

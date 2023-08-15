@@ -52,11 +52,7 @@ module.exports = {
           console.log(deviceRoute);
           deviceList_smph.acquire().then(() => {
             deviceRouter
-              .function(
-                deviceRoute,
-                JSON.parse(payload.toString()),
-                scenario_smph
-              )
+              .function(deviceRoute, JSON.parse(payload.toString()))
               .then(() => {
                 deviceList_smph.release();
               });
