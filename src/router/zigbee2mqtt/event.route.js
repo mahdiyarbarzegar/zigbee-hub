@@ -6,35 +6,39 @@ const {
 
 module.exports = {
   async function(payload) {
-    console.log(payload);
-    let event = payload.type;
-    switch (event) {
-      case "device_joined": {
-        DevicesController.joinedDevice(
-          payload.data.friendly_name,
-          payload.data.ieee_address
-        );
-        break;
+    try {
+      console.log(payload);
+      let event = payload.type;
+      switch (event) {
+        case "device_joined": {
+          DevicesController.joinedDevice(
+            payload.data.friendly_name,
+            payload.data.ieee_address
+          );
+          break;
+        }
+        case "device_announce": {
+          DevicesController.announcedDevice(
+            payload.data.friendly_name,
+            payload.data.ieee_address
+          );
+          break;
+        }
+        case "device_interview": {
+          DevicesController.interviewedDevice(payload.data);
+          break;
+        }
+        case "device_leave": {
+          DevicesController.leaveDevice(
+            payload.data.ieee_address,
+            payload.data.friendly_name
+          );
+          break;
+        }
+        default:
       }
-      case "device_announce": {
-        DevicesController.announcedDevice(
-          payload.data.friendly_name,
-          payload.data.ieee_address
-        );
-        break;
-      }
-      case "device_interview": {
-        DevicesController.interviewedDevice(payload.data);
-        break;
-      }
-      case "device_leave": {
-        DevicesController.leaveDevice(
-          payload.data.ieee_address,
-          payload.data.friendly_name
-        );
-        break;
-      }
-      default:
+    } catch (error) {
+      console.log(error);
     }
   },
 };
