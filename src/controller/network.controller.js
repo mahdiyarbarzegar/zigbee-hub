@@ -90,7 +90,7 @@ class NetworkController {
 
       setTimeout(() => {
         this.permitJoinStatic("false");
-        this.removeUnverifiedDevices();
+        //this.removeUnverifiedDevices();
       }, parseInt(timeout) * 1000);
     } else {
       this.permitJoinStatic("false");
