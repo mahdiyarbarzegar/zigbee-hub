@@ -572,6 +572,8 @@ class DevicesController {
       if (fdev != null) {
         console.log(`Device ${friendlyName} has been successfully verified.`);
       }
+
+      await networkController.removeUnverifiedDevices();
     } catch (error) {
       console.log(error);
     }
