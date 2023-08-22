@@ -27,37 +27,27 @@ module.exports = {
         }
         case "bridge/event": {
           console.log("bridge/event");
-          deviceList_smph.acquire().then(() => {
-            eventRouter.function(JSON.parse(payload.toString())).then(() => {
-              deviceList_smph.release();
-            });
-          });
+
+          eventRouter.function(JSON.parse(payload.toString()));
           break;
         }
         case "bridge/response": {
           var respTopic = topic.split("/").slice(2).join("/");
           console.log(respTopic);
-          deviceList_smph.acquire().then(() => {
-            responseRouter
-              .function(respTopic, JSON.parse(payload.toString()))
-              .then(() => {
-                deviceList_smph.release();
-              });
-          });
+
+          responseRouter.function(respTopic, JSON.parse(payload.toString()));
           break;
         }
         default: {
           // routing for friendly name of devices
           var deviceRoute = topic;
           console.log(deviceRoute);
-          deviceList_smph.acquire().then(() => {
-            deviceRouter
-              .function(deviceRoute, JSON.parse(payload.toString()))
-              .then(() => {
-                deviceList_smph.release();
-              });
-          });
 
+          deviceRouter.function(
+            deviceRoute,
+            JSON.parse(payload.toString()),
+            scenario_smph
+          );
           break;
         }
       }

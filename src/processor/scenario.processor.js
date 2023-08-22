@@ -18,12 +18,12 @@ const __prefix_z2m_topic = `${process.env.BROKER_MAIN_TOPIC}/`;
 
 module.exports = async function (scenario_smph, deviceList_smph) {
   try {
-    const taskTimer = setInterval(
-      function () {
-        scenario_smph.acquire().then(() => {
-          deviceList_smph.acquire().then(() => {
+    setInterval(
+      function (smph1, smph2) {
+        smph1.acquire().then(() => {
+          smph2.acquire().then(() => {
             smartScenario_Task().then(() => {
-              deviceList_smph.release();
+              smph2.release();
             });
           });
         });
@@ -32,9 +32,9 @@ module.exports = async function (scenario_smph, deviceList_smph) {
       scenario_smph,
       deviceList_smph
     );
-    const taskTrigger = setInterval(
-      function () {
-        scenario_smph.release();
+    setInterval(
+      function (smph) {
+        smph.release();
       },
       10000,
       scenario_smph
