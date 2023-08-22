@@ -18,9 +18,9 @@ const mdmNETModel = sequelize.define(
     network_channel: DataTypes.INTEGER,
     network_panId: DataTypes.INTEGER,
     log_level: DataTypes.STRING,
-    permit_join: DataTypes.BOOLEAN,
-    permit_join_timeout: DataTypes.INTEGER,
-    restart_required: DataTypes.BOOLEAN,
+    permit_join: { type: DataTypes.BOOLEAN, defaultValue: false },
+    permit_join_timeout: { type: DataTypes.INTEGER, defaultValue: 60 },
+    restart_required: { type: DataTypes.BOOLEAN, defaultValue: false },
   },
   { freezeTableName: true }
 );
