@@ -35,17 +35,17 @@ async function gpioController_Task() {
 
   if (fset.isOn) {
     if (fnet.permit_join) {
-      GPIO_LED != GPIO_LED;
+      GPIO_LED = !GPIO_LED;
 
       // toggle the led
-      script = `echo ${GPIO_LED ? 1 : 0} > ${process.env.HARDWARE_GPIO_LED}`;
+      script = `echo ${GPIO_LED ? 0 : 1} > ${process.env.HARDWARE_GPIO_LED}`;
       resp = await runShellCmd(script);
       if (resp.err == null) console.log(`LED GPIO is ${GPIO_LED}`);
       else console.log(resp);
     } else {
       if (GPIO_LED == false) {
         // turn on the led
-        script = `echo 1 > ${process.env.HARDWARE_GPIO_LED}`;
+        script = `echo 0 > ${process.env.HARDWARE_GPIO_LED}`;
         resp = await runShellCmd(script);
         if (resp.err == null) console.log(`LED GPIO is true`);
         else console.log(resp);
@@ -55,7 +55,7 @@ async function gpioController_Task() {
   } else {
     if (GPIO_LED == true) {
       // turn off the led
-      script = `echo 0 > ${process.env.HARDWARE_GPIO_LED}`;
+      script = `echo 1 > ${process.env.HARDWARE_GPIO_LED}`;
       resp = await runShellCmd(script);
       if (resp.err == null) console.log(`LED GPIO is false`);
       else console.log(resp);
