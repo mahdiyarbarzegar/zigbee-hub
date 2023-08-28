@@ -227,7 +227,11 @@ class DevicesController {
       MDM_DEVICE_LIST.mdmDEVList.length = 0;
 
       for (const dev of payload) {
-        if (dev.type == "Coordinator") continue;
+        if (
+          dev.type.toLowerCase() == "coordinator" ||
+          dev.type.toLowerCase() == "unknown"
+        )
+          continue;
 
         console.log(
           `Add device info ${dev.friendly_name} in to overview table.`
