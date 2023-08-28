@@ -642,7 +642,7 @@ class DevicesController {
         message.status = false;
       }
 
-      Broker.publish(
+      await Broker.publish(
         __prefix_server_topic + "event/permit_join",
         JSON.stringify(message),
         0,
