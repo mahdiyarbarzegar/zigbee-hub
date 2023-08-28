@@ -226,79 +226,82 @@ class DevicesController {
       MDM_DATABASE_MODEL.memPROPModel.length = 0;
       MDM_DEVICE_LIST.mdmDEVList.length = 0;
 
-      for (const item in payload) {
-        if (payload[item].type != "Coordinator") {
-          console.log(
-            `Add device info ${payload[item].friendly_name} in to overview table.`
-          );
-          MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
-            ieeeAdd: payload[item].ieee_address,
-            friendlyName: payload[item].friendly_name,
-            supported: payload[item].hasOwnProperty("supported")
-              ? payload[item].supported
-              : null,
-            isRemoved: false,
-            model: payload[item].hasOwnProperty("definition")
-              ? payload[item].definition.hasOwnProperty("model")
-                ? payload[item].definition.model
-                : null
-              : null,
-            modelID: payload[item].hasOwnProperty("model_id")
-              ? payload[item].model_id
-              : null,
-            manufacturer: payload[item].hasOwnProperty("manufacturer")
-              ? payload[item].manufacturer
-              : null,
-            vendor: payload[item].hasOwnProperty("definition")
-              ? payload[item].definition.hasOwnProperty("vendor")
-                ? payload[item].definition.vendor
-                : null
-              : null,
-            powerSource: payload[item].hasOwnProperty("power_source")
-              ? payload[item].power_source
-              : null,
-            type: payload[item].hasOwnProperty("type")
-              ? payload[item].type
-              : null,
-            description: payload[item].hasOwnProperty("definition")
-              ? payload[item].definition.hasOwnProperty("description")
-                ? payload[item].definition.description
-                : null
-              : null,
+      for (const dev of payload) {
+        if (dev.type == "Coordinator") continue;
+
+        console.log(
+          `Add device info ${dev.friendly_name} in to overview table.`
+        );
+
+        console.log(dev);
+
+        MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
+          ieeeAdd: dev.ieee_address,
+          friendlyName: dev.friendly_name,
+          supported: dev.hasOwnProperty("supported") ? dev.supported : null,
+          isRemoved: false,
+          model: dev.hasOwnProperty("definition")
+            ? dev.definition.hasOwnProperty("model")
+              ? dev.definition.model
+              : null
+            : null,
+          modelID: dev.hasOwnProperty("model_id") ? dev.model_id : null,
+          manufacturer: dev.hasOwnProperty("manufacturer")
+            ? dev.manufacturer
+            : null,
+          vendor: dev.hasOwnProperty("definition")
+            ? dev.definition.hasOwnProperty("vendor")
+              ? dev.definition.vendor
+              : null
+            : null,
+          powerSource: dev.hasOwnProperty("power_source")
+            ? dev.power_source
+            : null,
+          type: dev.hasOwnProperty("type") ? dev.type : null,
+          description: dev.hasOwnProperty("definition")
+            ? dev.definition.hasOwnProperty("description")
+              ? dev.definition.description
+              : null
+            : null,
+        });
+
+        MDM_DEVICE_LIST.mdmDEVList.push(dev.friendly_name);
+
+        console.log(
+          `Update & Create Data History Table for device ${dev.friendly_name}...`
+        );
+        if (dev.hasOwnProperty("definition")) {
+          this.dataHistoryTableGenerate(
+            dev.friendly_name,
+            dev.definition.hasOwnProperty("exposes")
+              ? dev.definition.exposes
+              : null
+          ).then((res) => {
+            MDM_DATABASE_MODEL.memDATAHISModel.push(res);
+            console.log(
+              `Data History Table for device ${dev.friendly_name} is ready to use!`
+            );
           });
+        }
 
-          MDM_DEVICE_LIST.mdmDEVList.push(payload[item].friendly_name);
-
-          console.log(
-            `Update & Create Data History Table for device ${payload[item].friendly_name}...`
-          );
-          if (payload[item].hasOwnProperty("definition")) {
-            this.dataHistoryTableGenerate(
-              payload[item].friendly_name,
-              payload[item].definition.exposes
-            ).then((res) => {
-              MDM_DATABASE_MODEL.memDATAHISModel.push(res);
-              console.log(
-                `Data History Table for device ${payload[item].friendly_name} is ready to use!`
-              );
-            });
-          }
-
-          console.log(
-            `Update & Create Property Table for device ${payload[item].friendly_name}...`
-          );
-          if (payload[item].hasOwnProperty("definition")) {
-            this.propertyTableGenerate(
-              payload[item].friendly_name,
-              payload[item].definition.exposes,
-              payload[item].definition.options
-            ).then((res) => {
-              MDM_DATABASE_MODEL.memPROPModel.push(res);
-              console.log(
-                `Property Table for device ${payload[item].friendly_name} is ready to use!`
-              );
-            });
-          }
+        console.log(
+          `Update & Create Property Table for device ${dev.friendly_name}...`
+        );
+        if (dev.hasOwnProperty("definition")) {
+          this.propertyTableGenerate(
+            dev.friendly_name,
+            dev.definition.hasOwnProperty("exposes")
+              ? dev.definition.exposes
+              : null,
+            dev.definition.hasOwnProperty("options")
+              ? dev.definition.options
+              : null
+          ).then((res) => {
+            MDM_DATABASE_MODEL.memPROPModel.push(res);
+            console.log(
+              `Property Table for device ${dev.friendly_name} is ready to use!`
+            );
+          });
         }
       }
     } catch (error) {
