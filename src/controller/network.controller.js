@@ -144,7 +144,7 @@ class NetworkController {
     try {
       let fnet = await mdmNETModel.findOne({ order: [["createdAt", "DESC"]] });
 
-      if (fnet.permit_join && permit_join.permit_join_timeout > 0) return false;
+      if (fnet.permit_join && fnet.permit_join_timeout > 0) return false;
 
       if (payload.hasOwnProperty("time")) {
         return await this.permitJoinByTimeout(payload.value, payload.time);
