@@ -5,6 +5,7 @@ const Semaphore = require("./src/utils/semaphore.utils");
 const Broker = require("./src/broker/mqtt.broker");
 var Event = require("./src/broker/event.broker");
 const InitHardware = require("./src/init/hardware.init");
+const InitCloud = require("./src/init/cloud.init");
 const HardwareProcessor = require("./src/processor/hardware.processor");
 const ScenarioProcessor = require("./src/processor/scenario.processor");
 
@@ -23,5 +24,6 @@ Broker.connect(url, options).then((client) => {
 });
 
 InitHardware();
+InitCloud();
 HardwareProcessor();
 ScenarioProcessor(scenario_smph, deviceList_smph);

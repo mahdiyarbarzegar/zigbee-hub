@@ -7,6 +7,7 @@ const {
 } = require("../model/devices.entity");
 const networkController = require("./network.controller");
 const { mdmSettingModel } = require("../model/setting.entity");
+const CloudDevices = require("../cloud/devices/devices.cloud");
 
 const __prefix_z2m_topic = `${process.env.BROKER_MAIN_TOPIC}/`;
 const __prefix_server_topic = `${process.env.BROKER_SERVER_TOPIC}/`;
@@ -237,7 +238,7 @@ class DevicesController {
           `Add device info ${dev.friendly_name} in to overview table.`
         );
 
-        console.log(dev);
+        //console.log(dev);
 
         MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
           ieeeAdd: dev.ieee_address,
@@ -355,6 +356,8 @@ class DevicesController {
           fdev.status = true;
 
           await fdev.save();
+
+          await CloudDevices.sendDeviceAttributes(fdev.ieeeAdd, fdev.name);
         }
       }
     } catch (error) {
@@ -557,6 +560,8 @@ class DevicesController {
             where: { friendlyName: friendlyName },
           }
         );
+
+        await CloudDevices.disconnectDevice(payload.name);
       } else {
         console.log(payload.error);
       }
@@ -603,6 +608,8 @@ class DevicesController {
         console.log(
           `Device ${friendlyName} has been successfully registred by name: ${payload.name}, group: ${payload.group}.`
         );
+
+        await CloudDevices.connectDevice(payload.name);
       }
     } catch (error) {
       console.log(error);

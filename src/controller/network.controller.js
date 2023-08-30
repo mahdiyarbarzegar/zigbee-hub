@@ -215,15 +215,19 @@ class NetworkController {
         }
       );
 
-      MDM_DATABASE_MODEL.mdmDEVOVModel.update(
-        {
-          verified: false,
-          registered: false,
-        },
-        {
-          where: { ieeeAdd: ieeeAdd },
-        }
-      );
+      MDM_DATABASE_MODEL.mdmDEVOVModel
+        .update(
+          {
+            verified: false,
+            registered: false,
+          },
+          {
+            where: { ieeeAdd: ieeeAdd },
+          }
+        )
+        .then((resp) => {
+          if (resp.name != null) CloudDevices.disconnectDevice(resp.name);
+        });
     } catch (error) {
       console.log(error);
     }

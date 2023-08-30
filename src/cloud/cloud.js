@@ -1,0 +1,61 @@
+const mqtt = require("mqtt"); // require mqtt
+require("dotenv").config();
+
+class Cloud {
+  constructor() {
+    this.connected = false;
+    this.client = null;
+  }
+
+  async connect(url, options) {
+    try {
+      if (this.connected == false) this.client = mqtt.connect(url, options); // create a client
+
+      return this.client;
+    } catch (error) {
+      console.log(error);
+      return null;
+    }
+  }
+
+  async disconnect() {
+    try {
+      if (this.client != null && this.connected) this.client.end(true);
+    } catch (error) {
+      console.log();
+      return null;
+    }
+  }
+
+  async subscribe(topic, qos) {
+    try {
+      this.client.subscribe(topic, { qos: qos }, function (error, granted) {
+        if (error) {
+          console.log(error);
+        } else {
+          if (granted.length > 0) {
+            if (granted[0].hasOwnProperty("topic"))
+              console.log(`${granted[0].topic} was subscribed`);
+          }
+        }
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async publish(topic, message, qos, retain, callback) {
+    try {
+      this.client.publish(
+        topic,
+        message,
+        { qos: qos, retain: retain },
+        callback
+      );
+    } catch (error) {
+      console.log(error);
+    }
+  }
+}
+
+module.exports = new Cloud();

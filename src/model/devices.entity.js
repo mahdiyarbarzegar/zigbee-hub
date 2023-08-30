@@ -1,6 +1,7 @@
 const { Sequelize, DataTypes, DATE } = require("sequelize");
 const { sequelize } = require("./base.entity");
 
+
 const mdmDEVOVModel = sequelize.define(
   "Zigbee_DeviceOverview",
   {
