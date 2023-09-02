@@ -2,7 +2,6 @@ require("dotenv").config();
 const { Sequelize, DataTypes } = require("sequelize");
 const { sequelize } = require("../model/base.entity");
 
-
 var CloudEvent = require("../cloud/event.cloud");
 const { mdmNETModel } = require("../model/network.entity");
 const { mdmSettingModel } = require("../model/setting.entity");
@@ -80,9 +79,11 @@ module.exports = class SettingController {
           connectTimeout: 4000,
         };
 
-        this.Cloud.connect(url, options).then(() => {
-          CloudEvent(this.Cloud);
-        });
+        if (this.Cloud.connected == false) {
+          this.Cloud.connect(url, options).then(() => {
+            CloudEvent(this.Cloud);
+          });
+        }
       } else this.Cloud.disconnect();
     } catch (error) {
       console.log(error);

@@ -7,6 +7,10 @@ module.exports = async function (Cloud) {
     console.log(`Connected to the cloud.`);
 
     Cloud.connected = true;
+    console.log(
+      "//////////// Cloud client id: ",
+      Cloud.client.options.clientId
+    );
 
     Cloud.subscribe(`${process.env.CLOUD_GATEWAY_TOPIC}/#`, 0);
   });
@@ -23,6 +27,8 @@ module.exports = async function (Cloud) {
 
   Cloud.client.on("error", function (error) {
     console.log(error);
+
+    Cloud.connected = false;
   });
 
   Cloud.client.on("message", function (topic, payload, packet) {

@@ -27,10 +27,12 @@ module.exports = async function (Cloud) {
         clean: true,
         connectTimeout: 4000,
       };
-
-      Cloud.connect(url, options).then(() => {
-        CloudEvent(Cloud);
-      });
+      
+      if (Cloud.connected == false) {
+        Cloud.connect(url, options).then(() => {
+          CloudEvent(Cloud);
+        });
+      }
     }
   } catch (error) {
     console.log(error);

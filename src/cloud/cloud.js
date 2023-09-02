@@ -10,11 +10,7 @@ module.exports = class Cloud {
   async connect(url, options) {
     try {
       if (this.connected == false) this.client = mqtt.connect(url, options); // create a client
-      if (this.client != null)
-        console.log(
-          "//////////// Cloud client id: ",
-          this.client.options.clientId
-        );
+      this.connected = true;
     } catch (error) {
       console.log(error);
       return null;
@@ -23,7 +19,8 @@ module.exports = class Cloud {
 
   async disconnect() {
     try {
-      if (this.client != null && this.connected) this.client.end(true);
+      if (this.client != null && this.connected) this.client.end();
+      this.connected = false;
     } catch (error) {
       console.log();
       return null;

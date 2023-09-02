@@ -13,6 +13,7 @@ module.exports = async function (
 ) {
   try {
     await InitHardware();
+    await InitCloud(Cloud);
     await InitBroker(
       Broker,
       DevicesController,
@@ -20,7 +21,6 @@ module.exports = async function (
       SettingController,
       Semaphores
     );
-    await InitCloud(Cloud);
 
     return true;
   } catch (error) {
