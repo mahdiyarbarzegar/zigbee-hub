@@ -1,4 +1,6 @@
-const ScenarioController = require("../../controller/scenario.controller");
+const ScenarioController_t = require("../../controller/scenario.controller");
+
+const ScenarioController = new ScenarioController_t();
 
 var deviceRouter = require("./devices.zh.route");
 

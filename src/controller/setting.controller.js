@@ -50,12 +50,6 @@ module.exports = class SettingController {
         order: [["createdAt", "DESC"]],
       });
 
-      for (const item in payload) {
-        fzig[item] = payload[item];
-      }
-
-      await fzig.save();
-
       if (payload.cloudConnect) {
         const isIpPort = this.validateByIpPort(payload.cloudUrl);
         const isUrl = this.validateByURLParam(payload.cloudUrl);
@@ -79,12 +73,22 @@ module.exports = class SettingController {
           connectTimeout: 4000,
         };
 
-        if (this.Cloud.connected == false) {
+        if (
+          fzig.cloudUrl != payload.cloudUrl ||
+          fzig.cloudAcsToken != payload.cloudAcsToken ||
+          this.Cloud.connected == false
+        ) {
           this.Cloud.connect(url, options).then(() => {
             CloudEvent(this.Cloud);
           });
         }
       } else this.Cloud.disconnect();
+
+      for (const item in payload) {
+        fzig[item] = payload[item];
+      }
+
+      await fzig.save();
     } catch (error) {
       console.log(error);
     }

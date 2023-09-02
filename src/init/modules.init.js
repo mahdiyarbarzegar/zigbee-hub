@@ -10,8 +10,12 @@ const Semaphore_t = require("../utils/semaphore.utils");
 const Cloud = new Cloud_t(mqtt);
 const CloudDevices = new CloudDevices_t(Cloud);
 const Broker = new Broker_t(mqtt);
-const DevicesController = new DeviceController_t(Broker, CloudDevices);
 const NetworkController = new NetworkController_t(Broker);
+const DevicesController = new DeviceController_t(
+  Broker,
+  NetworkController,
+  CloudDevices
+);
 const SettingController = new SettingController_t(Cloud);
 
 let scenario_smph = new Semaphore_t.Semaphore(1);

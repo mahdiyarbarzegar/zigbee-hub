@@ -11,8 +11,9 @@ const __prefix_z2m_topic = `${process.env.BROKER_MAIN_TOPIC}/`;
 const __prefix_server_topic = `${process.env.BROKER_SERVER_TOPIC}/`;
 
 module.exports = class DevicesController {
-  constructor(Broker, CloudDevices) {
+  constructor(Broker, NetworkController, CloudDevices) {
     this.Broker = Broker;
+    this.NetworkController = NetworkController;
     this.CloudDevices = CloudDevices;
   }
 
@@ -425,7 +426,7 @@ module.exports = class DevicesController {
                   }
                 );
 
-                networkController.permitJoinStatic("false");
+                this.NetworkController.permitJoinStatic("false");
               } else console.log(`Device ${ieeeAdd} joined.`);
             });
         });
@@ -471,7 +472,7 @@ module.exports = class DevicesController {
                   }
                 );
 
-                networkController.permitJoinStatic("false");
+                this.NetworkController.permitJoinStatic("false");
               } else console.log(`Device ${ieeeAdd} joined.`);
             });
         });
@@ -512,7 +513,7 @@ module.exports = class DevicesController {
           }
         );
 
-        networkController.permitJoinStatic("false");
+        this.NetworkController.permitJoinStatic("false");
 
         console.log(`Device ${data.ieee_address} intreviewed successfully.`);
       } else if (data.status == "failed") {
@@ -586,7 +587,7 @@ module.exports = class DevicesController {
         console.log(`Device ${friendlyName} has been successfully verified.`);
       }
 
-      await networkController.removeUnverifiedDevices();
+      await this.NetworkController.removeUnverifiedDevices();
     } catch (error) {
       console.log(error);
     }
