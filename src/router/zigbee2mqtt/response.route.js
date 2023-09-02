@@ -1,11 +1,10 @@
-const DevicesController = require("../../controller/devices.controller");
 const {
   MDM_DATABASE_MODEL,
   MDM_DEVICE_LIST,
 } = require("../../model/devices.entity");
 
 module.exports = {
-  async function(topic, payload) {
+  async function(topic, payload, DevicesController) {
     try {
       console.log(payload);
       let resp = topic.split("/")[0];

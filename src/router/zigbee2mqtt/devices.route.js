@@ -1,11 +1,10 @@
-const DevicesController = require("../../controller/devices.controller");
 const {
   MDM_DATABASE_MODEL,
   MDM_DEVICE_LIST,
 } = require("../../model/devices.entity");
 
 module.exports = {
-  async function(deviceRoute, payload, scenario_smph) {
+  async function(deviceRoute, payload, scenario_smph, DevicesController) {
     try {
       for (devName of MDM_DEVICE_LIST.mdmDEVList) {
         if (deviceRoute == devName) {

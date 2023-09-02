@@ -1,6 +1,5 @@
 const { Sequelize, DataTypes } = require("sequelize");
 const { sequelize } = require("../model/base.entity");
-const Broker = require("../broker/mqtt.broker");
 const {
   MDM_DATABASE_MODEL,
   MDM_DEVICE_LIST,
@@ -11,8 +10,12 @@ const { mdmSettingModel } = require("../model/setting.entity");
 const __prefix_z2m_topic = `${process.env.BROKER_MAIN_TOPIC}/`;
 const __prefix_server_topic = `${process.env.BROKER_SERVER_TOPIC}/`;
 
-class DevicesController {
-  constructor() {}
+module.exports = class DevicesController {
+  constructor(Broker, NetworkController, CloudDevices) {
+    this.Broker = Broker;
+    this.NetworkController = NetworkController;
+    this.CloudDevices = CloudDevices;
+  }
 
   async recNewTimeWindow(tableNum, timeWindow) {
     let lastRecord = await MDM_DATABASE_MODEL.memDATAHISModel[tableNum].findOne(
@@ -237,7 +240,7 @@ class DevicesController {
           `Add device info ${dev.friendly_name} in to overview table.`
         );
 
-        console.log(dev);
+        //console.log(dev);
 
         MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
           ieeeAdd: dev.ieee_address,
@@ -355,6 +358,8 @@ class DevicesController {
           fdev.status = true;
 
           await fdev.save();
+
+          await this.CloudDevices.sendDeviceAttributes(fdev.ieeeAdd, fdev.name);
         }
       }
     } catch (error) {
@@ -405,7 +410,7 @@ class DevicesController {
                   model: resp.model,
                 };
 
-                Broker.publish(
+                this.Broker.publish(
                   __prefix_server_topic + "event/device_joined",
                   JSON.stringify(message),
                   0,
@@ -421,7 +426,7 @@ class DevicesController {
                   }
                 );
 
-                networkController.permitJoinStatic("false");
+                this.NetworkController.permitJoinStatic("false");
               } else console.log(`Device ${ieeeAdd} joined.`);
             });
         });
@@ -451,7 +456,7 @@ class DevicesController {
                   model: resp.model,
                 };
 
-                Broker.publish(
+                this.Broker.publish(
                   __prefix_server_topic + "event/device_joined",
                   JSON.stringify(message),
                   0,
@@ -467,7 +472,7 @@ class DevicesController {
                   }
                 );
 
-                networkController.permitJoinStatic("false");
+                this.NetworkController.permitJoinStatic("false");
               } else console.log(`Device ${ieeeAdd} joined.`);
             });
         });
@@ -492,7 +497,7 @@ class DevicesController {
           model: data.definition.model,
         };
 
-        Broker.publish(
+        this.Broker.publish(
           __prefix_server_topic + "event/device_joined",
           JSON.stringify(message),
           0,
@@ -508,7 +513,7 @@ class DevicesController {
           }
         );
 
-        networkController.permitJoinStatic("false");
+        this.NetworkController.permitJoinStatic("false");
 
         console.log(`Device ${data.ieee_address} intreviewed successfully.`);
       } else if (data.status == "failed") {
@@ -557,6 +562,8 @@ class DevicesController {
             where: { friendlyName: friendlyName },
           }
         );
+
+        await this.CloudDevices.disconnectDevice(payload.name);
       } else {
         console.log(payload.error);
       }
@@ -580,7 +587,7 @@ class DevicesController {
         console.log(`Device ${friendlyName} has been successfully verified.`);
       }
 
-      await networkController.removeUnverifiedDevices();
+      await this.NetworkController.removeUnverifiedDevices();
     } catch (error) {
       console.log(error);
     }
@@ -603,6 +610,8 @@ class DevicesController {
         console.log(
           `Device ${friendlyName} has been successfully registred by name: ${payload.name}, group: ${payload.group}.`
         );
+
+        await this.CloudDevices.connectDevice(payload.name);
       }
     } catch (error) {
       console.log(error);
@@ -618,7 +627,7 @@ class DevicesController {
       });
 
       if (fdev.verified == true) {
-        Broker.publish(
+        this.Broker.publish(
           __prefix_z2m_topic + friendlyName + "/set",
           JSON.stringify(payload),
           0,
@@ -649,7 +658,7 @@ class DevicesController {
         message.status = false;
       }
 
-      await Broker.publish(
+      await this.Broker.publish(
         __prefix_server_topic + "event/permit_join",
         JSON.stringify(message),
         0,
@@ -668,6 +677,4 @@ class DevicesController {
       console.log(error);
     }
   }
-}
-
-module.exports = new DevicesController();
+};

@@ -14,7 +14,6 @@ const mdmSettingModel = sequelize.define(
 
     isOn: { type: DataTypes.BOOLEAN, defaultValue: false, allowNull: false },
     setOn: { type: DataTypes.BOOLEAN, defaultValue: false, allowNull: false },
-    clients: { type: DataTypes.INTEGER, defaultValue: 0, allowNull: false },
     homePlan: DataTypes.STRING,
     saveDataTimeWindow: {
       type: DataTypes.BOOLEAN,
@@ -30,6 +29,13 @@ const mdmSettingModel = sequelize.define(
         max: SETTING_CONST.SAVE_DATA_TIME_WINDOW.maximum,
       },
     },
+    cloudConnect: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
+      allowNull: false,
+    },
+    cloudUrl: { type: DataTypes.STRING },
+    cloudAcsToken: { type: DataTypes.STRING },
   },
   { freezeTableName: true }
 );

@@ -1,7 +1,6 @@
 require("dotenv").config();
 const { Sequelize, DataTypes } = require("sequelize");
 const { sequelize } = require("../model/base.entity");
-const Broker = require("../broker/mqtt.broker");
 const { mdmNETModel } = require("../model/network.entity");
 const {
   mdmSmartScenario,
@@ -17,7 +16,7 @@ const { MDM_ZIGBEE_SCHEMAS } = require("../validator/scenario.validator");
 const Validator = require("jsonschema").Validator;
 const v = new Validator();
 
-class ScenarioController {
+module.exports = class ScenarioController {
   constructor() {}
 
   validateBySchema(json, schema) {
@@ -72,6 +71,4 @@ class ScenarioController {
       console.log(error);
     }
   }
-}
-
-module.exports = new ScenarioController();
+};
