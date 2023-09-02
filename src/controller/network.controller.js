@@ -1,18 +1,20 @@
 require("dotenv").config();
 const { Sequelize, DataTypes } = require("sequelize");
 const { sequelize } = require("../model/base.entity");
-const Broker = require("../broker/mqtt.broker");
 const { mdmNETModel } = require("../model/network.entity");
 const {
   MDM_DATABASE_MODEL,
   MDM_DEVICE_LIST,
 } = require("../model/devices.entity");
 const { timeEnd } = require("console");
+const CloudDevices = require("../cloud/devices/devices.cloud");
 
 const __prefix_topic = `${process.env.BROKER_MAIN_TOPIC}/`;
 
-class NetworkController {
-  constructor() {}
+module.exports = class NetworkController {
+  constructor(Broker) {
+    this.Broker = Broker;
+  }
 
   async networkInfoUpdate(payload) {
     try {
@@ -50,7 +52,7 @@ class NetworkController {
 
       message = { value: false };
 
-      let resp_mqtt = await Broker.publish(
+      let resp_mqtt = await this.Broker.publish(
         __prefix_topic + "bridge/request/permit_join",
         JSON.stringify(message),
         0,
@@ -82,7 +84,7 @@ class NetworkController {
       if (status == true) message = { value: true, device: friendlyName };
       else message = { value: false, device: friendlyName };
 
-      let resp_mqtt = Broker.publish(
+      let resp_mqtt = this.Broker.publish(
         __prefix_topic + "bridge/request/permit_join",
         JSON.stringify(message),
         0,
@@ -177,7 +179,7 @@ class NetworkController {
 
   async restart() {
     try {
-      Broker.publish(
+      this.Broker.publish(
         __prefix_topic + "bridge/request/restart",
         null,
         0,
@@ -199,7 +201,7 @@ class NetworkController {
     try {
       let message = { id: ieeeAdd };
 
-      Broker.publish(
+      this.Broker.publish(
         __prefix_topic + "bridge/request/device/remove",
         JSON.stringify(message),
         0,
@@ -237,7 +239,7 @@ class NetworkController {
     try {
       let message = { id: ieeeAdd, force: true };
 
-      Broker.publish(
+      this.Broker.publish(
         __prefix_topic + "bridge/request/device/remove",
         JSON.stringify(message),
         0,
@@ -261,7 +263,7 @@ class NetworkController {
     try {
       let message = { id: ieeeAdd, block: true };
 
-      Broker.publish(
+      this.Broker.publish(
         __prefix_topic + "bridge/request/device/remove",
         JSON.stringify(message),
         0,
@@ -308,6 +310,4 @@ class NetworkController {
       console.log(error);
     }
   }
-}
-
-module.exports = new NetworkController();
+};

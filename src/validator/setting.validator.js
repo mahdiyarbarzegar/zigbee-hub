@@ -16,15 +16,6 @@ const zigbeeSettingSchema = {
     cloudUrl: { type: ["string", "null"] },
     cloudAcsToken: { type: ["string", "null"] },
   },
-  require: [
-    "setOn",
-    "homePlan",
-    "saveDataTimeWindow",
-    "timeWindow",
-    "cloudConnect",
-    "cloudUrl",
-    "cloudAcsToken",
-  ],
 };
 
 const MDM_SETTING_SCHEMAS = {

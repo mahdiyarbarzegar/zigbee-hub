@@ -1,12 +1,16 @@
-const DevicesController = require("../../controller/devices.controller");
-const NetworkController = require("../../controller/network.controller");
 const ScenarioController = require("../../controller/scenario.controller");
-const SettingController = require("../../controller/setting.controller");
 
 var deviceRouter = require("./devices.zh.route");
 
 module.exports = {
-  async function(topic, payload, packet) {
+  async function(
+    topic,
+    payload,
+    packet,
+    DevicesController,
+    NetworkController,
+    SettingController
+  ) {
     try {
       switch (topic) {
         case "setting": {
@@ -52,7 +56,12 @@ module.exports = {
           // routing for friendly name of devices
           var deviceRoute = topic;
           console.log(deviceRoute);
-          deviceRouter.function(deviceRoute, JSON.parse(payload.toString()));
+          deviceRouter.function(
+            deviceRoute,
+            JSON.parse(payload.toString()),
+            DevicesController,
+            NetworkController
+          );
           break;
         }
       }

@@ -1,19 +1,20 @@
 const { Sequelize, DataTypes } = require("sequelize");
 const { sequelize } = require("../model/base.entity");
-const Broker = require("../broker/mqtt.broker");
 const {
   MDM_DATABASE_MODEL,
   MDM_DEVICE_LIST,
 } = require("../model/devices.entity");
 const networkController = require("./network.controller");
 const { mdmSettingModel } = require("../model/setting.entity");
-const CloudDevices = require("../cloud/devices/devices.cloud");
 
 const __prefix_z2m_topic = `${process.env.BROKER_MAIN_TOPIC}/`;
 const __prefix_server_topic = `${process.env.BROKER_SERVER_TOPIC}/`;
 
-class DevicesController {
-  constructor() {}
+module.exports = class DevicesController {
+  constructor(Broker, CloudDevices) {
+    this.Broker = Broker;
+    this.CloudDevices = CloudDevices;
+  }
 
   async recNewTimeWindow(tableNum, timeWindow) {
     let lastRecord = await MDM_DATABASE_MODEL.memDATAHISModel[tableNum].findOne(
@@ -357,7 +358,7 @@ class DevicesController {
 
           await fdev.save();
 
-          await CloudDevices.sendDeviceAttributes(fdev.ieeeAdd, fdev.name);
+          await this.CloudDevices.sendDeviceAttributes(fdev.ieeeAdd, fdev.name);
         }
       }
     } catch (error) {
@@ -408,7 +409,7 @@ class DevicesController {
                   model: resp.model,
                 };
 
-                Broker.publish(
+                this.Broker.publish(
                   __prefix_server_topic + "event/device_joined",
                   JSON.stringify(message),
                   0,
@@ -454,7 +455,7 @@ class DevicesController {
                   model: resp.model,
                 };
 
-                Broker.publish(
+                this.Broker.publish(
                   __prefix_server_topic + "event/device_joined",
                   JSON.stringify(message),
                   0,
@@ -495,7 +496,7 @@ class DevicesController {
           model: data.definition.model,
         };
 
-        Broker.publish(
+        this.Broker.publish(
           __prefix_server_topic + "event/device_joined",
           JSON.stringify(message),
           0,
@@ -561,7 +562,7 @@ class DevicesController {
           }
         );
 
-        await CloudDevices.disconnectDevice(payload.name);
+        await this.CloudDevices.disconnectDevice(payload.name);
       } else {
         console.log(payload.error);
       }
@@ -609,7 +610,7 @@ class DevicesController {
           `Device ${friendlyName} has been successfully registred by name: ${payload.name}, group: ${payload.group}.`
         );
 
-        await CloudDevices.connectDevice(payload.name);
+        await this.CloudDevices.connectDevice(payload.name);
       }
     } catch (error) {
       console.log(error);
@@ -625,7 +626,7 @@ class DevicesController {
       });
 
       if (fdev.verified == true) {
-        Broker.publish(
+        this.Broker.publish(
           __prefix_z2m_topic + friendlyName + "/set",
           JSON.stringify(payload),
           0,
@@ -656,7 +657,7 @@ class DevicesController {
         message.status = false;
       }
 
-      await Broker.publish(
+      await this.Broker.publish(
         __prefix_server_topic + "event/permit_join",
         JSON.stringify(message),
         0,
@@ -675,6 +676,4 @@ class DevicesController {
       console.log(error);
     }
   }
-}
-
-module.exports = new DevicesController();
+};

@@ -1,7 +1,6 @@
 const { Sequelize, DataTypes } = require("sequelize");
 const { sequelize } = require("../model/base.entity");
-const Broker = require("../broker/mqtt.broker");
-const networkController = require("../controller/network.controller");
+
 const deviceController = require("../controller/devices.controller");
 const {
   MDM_DATABASE_MODEL,
@@ -14,9 +13,7 @@ const {
 } = require("../model/smart.entity");
 const { SCENARION_CONSTANT } = require("../utils/scenario.utils");
 
-const __prefix_z2m_topic = `${process.env.BROKER_MAIN_TOPIC}/`;
-
-module.exports = async function (scenario_smph, deviceList_smph) {
+module.exports = async function (Semaphores) {
   try {
     setInterval(
       function (smph1, smph2) {
@@ -29,15 +26,15 @@ module.exports = async function (scenario_smph, deviceList_smph) {
         });
       },
       100,
-      scenario_smph,
-      deviceList_smph
+      Semaphores.scenario_smph,
+      Semaphores.deviceList_smph
     );
     setInterval(
       function (smph) {
         smph.release();
       },
       10000,
-      scenario_smph
+      Semaphores.scenario_smph
     );
   } catch (error) {
     console.log(error);

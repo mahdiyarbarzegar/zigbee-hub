@@ -1,4 +1,3 @@
-const Cloud = require("../cloud");
 const {
   MDM_DATABASE_MODEL,
   MDM_DEVICE_LIST,
@@ -7,12 +6,16 @@ const { sequelize } = require("../../model/base.entity");
 
 const __prefix_cloud_topic = `${process.env.CLOUD_GATEWAY_TOPIC}/`;
 
-class CloudDevices {
+module.exports = class CloudDevices {
+  constructor(Cloud) {
+    this.Cloud = Cloud;
+  }
+
   async connectDevice(deviceName) {
     try {
       let msg = { device: deviceName };
 
-      let resp_mqtt = await Cloud.publish(
+      let resp_mqtt = await this.Cloud.publish(
         __prefix_cloud_topic + "connect",
         JSON.stringify(msg),
         0,
@@ -41,7 +44,7 @@ class CloudDevices {
     try {
       let msg = { device: deviceName };
 
-      let resp_mqtt = await Cloud.publish(
+      let resp_mqtt = await this.Cloud.publish(
         __prefix_cloud_topic + "disconnect",
         JSON.stringify(msg),
         0,
@@ -92,7 +95,7 @@ class CloudDevices {
         if (!["id", "createdAt", "updatedAt"].includes(attr))
           msg[deviceName][attr] = fdata[0][attr];
 
-      let resp_mqtt = await Cloud.publish(
+      let resp_mqtt = await this.Cloud.publish(
         __prefix_cloud_topic + "attributes",
         JSON.stringify(msg),
         0,
@@ -114,6 +117,4 @@ class CloudDevices {
       return false;
     }
   }
-}
-
-module.exports = new CloudDevices();
+};

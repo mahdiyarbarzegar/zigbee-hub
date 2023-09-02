@@ -1,7 +1,7 @@
-const mqtt = require("mqtt"); // require mqtt
 require("dotenv").config();
+const mqtt = require("mqtt");
 
-class Cloud {
+module.exports = class Cloud {
   constructor() {
     this.connected = false;
     this.client = null;
@@ -10,8 +10,11 @@ class Cloud {
   async connect(url, options) {
     try {
       if (this.connected == false) this.client = mqtt.connect(url, options); // create a client
-
-      return this.client;
+      if (this.client != null)
+        console.log(
+          "//////////// Cloud client id: ",
+          this.client.options.clientId
+        );
     } catch (error) {
       console.log(error);
       return null;
@@ -46,16 +49,15 @@ class Cloud {
 
   async publish(topic, message, qos, retain, callback) {
     try {
-      this.client.publish(
-        topic,
-        message,
-        { qos: qos, retain: retain },
-        callback
-      );
+      if (this.connected)
+        this.client.publish(
+          topic,
+          message,
+          { qos: qos, retain: retain },
+          callback
+        );
     } catch (error) {
       console.log(error);
     }
   }
-}
-
-module.exports = new Cloud();
+};

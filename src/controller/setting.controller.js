@@ -1,24 +1,21 @@
 require("dotenv").config();
 const { Sequelize, DataTypes } = require("sequelize");
 const { sequelize } = require("../model/base.entity");
-const Broker = require("../broker/mqtt.broker");
-const Cloud = require("../cloud/cloud");
+
+
 var CloudEvent = require("../cloud/event.cloud");
 const { mdmNETModel } = require("../model/network.entity");
 const { mdmSettingModel } = require("../model/setting.entity");
-const {
-  MDM_DATABASE_MODEL,
-  MDM_DEVICE_LIST,
-} = require("../model/devices.entity");
+
 const { MDM_SETTING_SCHEMAS } = require("../validator/setting.validator");
 const paramValidator = require("validator");
 const Validator = require("jsonschema").Validator;
 const v = new Validator();
 
-const __prefix_topic = `${process.env.BROKER_MAIN_TOPIC}/`;
-
-class SettingController {
-  constructor() {}
+module.exports = class SettingController {
+  constructor(cloud) {
+    this.Cloud = cloud;
+  }
 
   validateBySchema(json, schema) {
     let resp = v.validate(json, schema);
@@ -83,14 +80,12 @@ class SettingController {
           connectTimeout: 4000,
         };
 
-        Cloud.connect(url, options).then((client) => {
-          CloudEvent(client);
+        this.Cloud.connect(url, options).then(() => {
+          CloudEvent(this.Cloud);
         });
-      } else Cloud.disconnect();
+      } else this.Cloud.disconnect();
     } catch (error) {
       console.log(error);
     }
   }
-}
-
-module.exports = new SettingController();
+};

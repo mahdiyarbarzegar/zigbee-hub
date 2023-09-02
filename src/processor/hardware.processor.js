@@ -3,12 +3,9 @@ const util = require("util");
 const exec = util.promisify(require("child_process").exec);
 
 const { sequelize } = require("../model/base.entity");
-const Broker = require("../broker/mqtt.broker");
 
 const { mdmSettingModel } = require("../model/setting.entity");
 const { mdmNETModel } = require("../model/network.entity");
-
-const __prefix_z2m_topic = `${process.env.BROKER_MAIN_TOPIC}/`;
 
 let GPIO_LED = false;
 

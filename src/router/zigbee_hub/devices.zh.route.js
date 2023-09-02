@@ -1,12 +1,10 @@
-const DevicesController = require("../../controller/devices.controller");
-const NetworkController = require("../../controller/network.controller");
 const {
   MDM_DATABASE_MODEL,
   MDM_DEVICE_LIST,
 } = require("../../model/devices.entity");
 
 module.exports = {
-  async function(deviceRoute, payload) {
+  async function(deviceRoute, payload, DevicesController, NetworkController) {
     let friendlyName = deviceRoute.split("/")[0];
     console.log(payload);
 
