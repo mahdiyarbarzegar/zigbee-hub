@@ -1,7 +1,6 @@
 const { Sequelize, DataTypes } = require("sequelize");
 const { sequelize } = require("../model/base.entity");
 
-const deviceController = require("../controller/devices.controller");
 const {
   MDM_DATABASE_MODEL,
   MDM_DEVICE_LIST,
@@ -13,19 +12,20 @@ const {
 } = require("../model/smart.entity");
 const { SCENARION_CONSTANT } = require("../utils/scenario.utils");
 
-module.exports = async function (Semaphores) {
+module.exports = async function (DevicesController, Semaphores) {
   try {
     setInterval(
-      function (smph1, smph2) {
+      function (DevicesController, smph1, smph2) {
         smph1.acquire().then(() => {
           smph2.acquire().then(() => {
-            smartScenario_Task().then(() => {
+            smartScenario_Task(DevicesController).then(() => {
               smph2.release();
             });
           });
         });
       },
       100,
+      DevicesController,
       Semaphores.scenario_smph,
       Semaphores.deviceList_smph
     );
@@ -41,7 +41,7 @@ module.exports = async function (Semaphores) {
   }
 };
 
-async function smartScenario_Task() {
+async function smartScenario_Task(DevicesController) {
   console.log("////////////**** smart scenario ****////////////");
 
   let nowDate = new Date();
@@ -227,7 +227,7 @@ async function smartScenario_Task() {
           else if (thenPart.propertyType == "binary")
             payload = { [thenPart.property]: thenPart.binValue };
 
-          deviceController.setCommandDevice(thenPart.ieeeAdd, payload);
+          DevicesController.setCommandDevice(thenPart.ieeeAdd, payload);
         }
       }
     }

@@ -25,6 +25,6 @@ Init(
 ).then((resp) => {
   if (resp) {
     HardwareProcessor();
-    ScenarioProcessor(Semaphores);
+    ScenarioProcessor(DevicesController, Semaphores);
   }
 });
