@@ -114,7 +114,7 @@ module.exports = class NetworkController {
 
         message = { value: true, time: timeout };
 
-        let resp_mqtt = await Broker.publish(
+        let resp_mqtt = await this.Broker.publish(
           __prefix_topic + "bridge/request/permit_join",
           JSON.stringify(message),
           0,
