@@ -5,8 +5,18 @@ const sequelize = new Sequelize({
   dialect: "sqlite",
   storage: process.env.DATABASE_DIR,
   // disable logging; default: console.log
-  logging: false,
+  //logging: true,
 });
 
-console.log("base");
+sequelize
+  .authenticate()
+  .then(() => {
+    console.log(
+      "Connection to ZIGBEE_HUB DATABASE has been established successfully."
+    );
+  })
+  .catch((error) => {
+    console.error("Unable to connect to the ZIGBEE_HUB DATABASE:", error);
+  });
+
 module.exports = { sequelize };
