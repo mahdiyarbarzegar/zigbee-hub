@@ -4,7 +4,7 @@ const {
 } = require("../../model/devices.entity");
 const { sequelize } = require("../../model/base.entity");
 
-const __prefix_cloud_topic = `${process.env.CLOUD_GATEWAY_TOPIC}/`;
+const __prefix_cloud_topic = `${process.env.ZIGBEE_HUB_CLOUD_GATEWAY_TOPIC}/`;
 
 module.exports = class CloudDevices {
   constructor(Cloud) {

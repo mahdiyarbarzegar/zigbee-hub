@@ -12,7 +12,7 @@ module.exports = async function (Cloud) {
       Cloud.client.options.clientId
     );
 
-    Cloud.subscribe(`${process.env.CLOUD_GATEWAY_TOPIC}/#`, 0);
+    Cloud.subscribe(`${process.env.ZIGBEE_HUB_CLOUD_GATEWAY_TOPIC}/#`, 0);
   });
 
   Cloud.client.on("reconnect", function () {

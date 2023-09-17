@@ -9,7 +9,7 @@ const {
 const { timeEnd } = require("console");
 const CloudDevices = require("../cloud/devices/devices.cloud");
 
-const __prefix_topic = `${process.env.BROKER_MAIN_TOPIC}/`;
+const __prefix_topic = `${process.env.ZIGBEE_HUB_BROKER_MAIN_TOPIC}/`;
 
 module.exports = class NetworkController {
   constructor(Broker) {

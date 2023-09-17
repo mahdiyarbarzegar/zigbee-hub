@@ -13,8 +13,8 @@ module.exports = async function (
 
     Broker.connected = true;
 
-    Broker.subscribe(`${process.env.BROKER_MAIN_TOPIC}/#`, 0);
-    Broker.subscribe(`${process.env.BROKER_SERVER_TOPIC}/#`, 0);
+    Broker.subscribe(`${process.env.ZIGBEE_HUB_BROKER_MAIN_TOPIC}/#`, 0);
+    Broker.subscribe(`${process.env.ZIGBEE_HUB_BROKER_SERVER_TOPIC}/#`, 0);
   });
 
   Broker.client.on("reconnect", function () {
