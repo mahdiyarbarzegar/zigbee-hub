@@ -7,8 +7,8 @@ const {
 const networkController = require("./network.controller");
 const { mdmSettingModel } = require("../model/setting.entity");
 
-const __prefix_z2m_topic = `${process.env.BROKER_MAIN_TOPIC}/`;
-const __prefix_server_topic = `${process.env.BROKER_SERVER_TOPIC}/`;
+const __prefix_z2m_topic = `${process.env.ZIGBEE_HUB_BROKER_MAIN_TOPIC}/`;
+const __prefix_server_topic = `${process.env.ZIGBEE_HUB_BROKER_SERVER_TOPIC}/`;
 
 module.exports = class DevicesController {
   constructor(Broker, NetworkController, CloudDevices) {

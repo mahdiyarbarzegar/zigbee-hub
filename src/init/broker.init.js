@@ -8,7 +8,7 @@ module.exports = async function (
   Semaphores
 ) {
   try {
-    const url = `mqtt://${process.env.HOST}:${process.env.PORT}`;
+    const url = `mqtt://${process.env.ZIGBEE_HUB_HOST}:${process.env.ZIGBEE_HUB_PORT}`;
 
     const options = {
       clean: true,
