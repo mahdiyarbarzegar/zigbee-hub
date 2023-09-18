@@ -31,8 +31,8 @@ module.exports = class SettingController {
     } else return true;
   }
 
-  validateByURLParam(url) {
-    return paramValidator.isURL(url);
+  validateByURLParam(url, requireProtocol) {
+    return paramValidator.isURL(url, { require_protocol: requireProtocol });
   }
 
   async submitSetting(payload) {
@@ -52,7 +52,8 @@ module.exports = class SettingController {
 
       if (payload.cloudConnect) {
         const isIpPort = this.validateByIpPort(payload.cloudUrl);
-        const isUrl = this.validateByURLParam(payload.cloudUrl);
+        const isUrl = this.validateByURLParam(payload.cloudUrl, false);
+        const hasProtocol = this.validateByURLParam(payload.cloudUrl, true);
 
         if (!isIpPort && !isUrl)
           throw `The Cloud URL ${payload.cloudUrl} is incorrect.`;
@@ -62,8 +63,8 @@ module.exports = class SettingController {
 
         let url = "";
 
-        if (isIpPort) url = `mqtt://${payload.cloudUrl}`;
-        else if (isUrl) url = payload.cloudUrl;
+        if (isUrl && hasProtocol) url = payload.cloudUrl;
+        else url = `mqtt://${payload.cloudUrl}`;
 
         console.log(url);
 
