@@ -4,7 +4,6 @@ const { Sequelize, Model, DataTypes } = require("sequelize");
 const sequelize = new Sequelize({
   dialect: "sqlite",
   storage: process.env.ZIGBEE_HUB_DATABASE_DIR,
-  // disable logging; default: console.log
   logging: false,
 });
 
