@@ -10,7 +10,8 @@ module.exports = async function (Cloud) {
 
     if (fzig.cloudConnect) {
       const isIpPort = validateByIpPort(fzig.cloudUrl);
-      const isUrl = validateByURLParam(fzig.cloudUrl);
+      const isUrl = validateByURLParam(fzig.cloudUrl, false);
+      const hasProtocol = validateByURLParam(fzig.cloudUrl, true);
 
       if (!isIpPort && !isUrl)
         throw `The Cloud URL ${fzig.cloudUrl} is incorrect.`;
@@ -19,15 +20,15 @@ module.exports = async function (Cloud) {
 
       let url = "";
 
-      if (isIpPort) url = `mqtt://${fzig.cloudUrl}`;
-      else if (isUrl) url = fzig.cloudUrl;
+      if (isUrl && hasProtocol) url = payload.cloudUrl;
+      else url = `mqtt://${payload.cloudUrl}`;
 
       const options = {
         username: fzig.cloudAcsToken,
         clean: true,
         connectTimeout: 4000,
       };
-      
+
       if (Cloud.connected == false) {
         Cloud.connect(url, options).then(() => {
           CloudEvent(Cloud);
@@ -49,6 +50,6 @@ function validateByIpPort(ipPort) {
   } else return true;
 }
 
-function validateByURLParam(url) {
-  return paramValidator.isURL(url);
+function validateByURLParam(url, requireProtocol) {
+  return paramValidator.isURL(url, { require_protocol: requireProtocol });
 }
