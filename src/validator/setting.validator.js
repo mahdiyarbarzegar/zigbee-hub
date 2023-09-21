@@ -15,6 +15,7 @@ const zigbeeSettingSchema = {
     cloudConnect: { type: "boolean" },
     cloudUrl: { type: ["string", "null"] },
     cloudAcsToken: { type: ["string", "null"] },
+    cloudPassword: { type: ["string", "null"] },
   },
 };
 

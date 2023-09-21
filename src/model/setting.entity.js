@@ -36,6 +36,7 @@ const mdmSettingModel = sequelize.define(
     },
     cloudUrl: { type: DataTypes.STRING },
     cloudAcsToken: { type: DataTypes.STRING },
+    cloudPassword: { type: DataTypes.STRING },
   },
   { freezeTableName: true }
 );

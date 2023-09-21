@@ -240,8 +240,6 @@ module.exports = class DevicesController {
           `Add device info ${dev.friendly_name} in to overview table.`
         );
 
-        //console.log(dev);
-
         MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
           ieeeAdd: dev.ieee_address,
           friendlyName: dev.friendly_name,
@@ -359,7 +357,7 @@ module.exports = class DevicesController {
 
           await fdev.save();
 
-          await this.CloudDevices.sendDeviceAttributes(fdev.ieeeAdd, fdev.name);
+          await this.CloudDevices.sendDeviceTelemetry(fdev.ieeeAdd, fdev.name);
         }
       }
     } catch (error) {
@@ -612,6 +610,7 @@ module.exports = class DevicesController {
         );
 
         await this.CloudDevices.connectDevice(payload.name);
+        await this.CloudDevices.sendDeviceAttributes(friendlyName);
       }
     } catch (error) {
       console.log(error);
