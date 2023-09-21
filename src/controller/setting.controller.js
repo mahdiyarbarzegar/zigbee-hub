@@ -70,20 +70,28 @@ module.exports = class SettingController {
 
         const options = {
           username: payload.cloudAcsToken,
+          password: payload.cloudPassword,
           clean: true,
           connectTimeout: 4000,
         };
 
         if (
-          fzig.cloudUrl != payload.cloudUrl ||
-          fzig.cloudAcsToken != payload.cloudAcsToken ||
-          this.Cloud.connected == false
+          (fzig.cloudUrl != payload.cloudUrl ||
+            fzig.cloudAcsToken != payload.cloudAcsToken ||
+            fzig.cloudPassword != payload.cloudPassword) &&
+          this.Cloud.connected == true
         ) {
-          this.Cloud.connect(url, options).then(() => {
+          await this.Cloud.disconnect();
+
+          await this.Cloud.connect(url, options).then(() => {
+            CloudEvent(this.Cloud);
+          });
+        } else if (this.Cloud.connected == false) {
+          await this.Cloud.connect(url, options).then(() => {
             CloudEvent(this.Cloud);
           });
         }
-      } else this.Cloud.disconnect();
+      } else await this.Cloud.disconnect();
 
       for (const item in payload) {
         fzig[item] = payload[item];
