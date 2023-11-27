@@ -11,6 +11,24 @@ module.exports = class CloudDevices {
     this.Cloud = Cloud;
   }
 
+  async connectAllDevices() {
+    try {
+      const devices = await MDM_DATABASE_MODEL.mdmDEVOVModel.findAll({
+        where: { registered: true, isRemoved: false },
+      });
+
+      for (const dev of devices) {
+        await this.connectDevice(dev.name);
+        await this.sendDeviceAttributes(dev.ieeeAdd);
+      }
+
+      return true;
+    } catch (error) {
+      console.log(error);
+      return false;
+    }
+  }
+
   async connectDevice(deviceName) {
     try {
       let msg = { device: deviceName };
@@ -87,18 +105,16 @@ module.exports = class CloudDevices {
       if (fdata == null) return false;
 
       let msg = {
-        device: null,
-        data: {},
+        [fdata.name]: {
+          ieeeAdd: ieeeAdd,
+          group: fdata.group,
+          model: fdata.model,
+          vendor: fdata.vendor,
+          powerSource: fdata.powerSource,
+          type: fdata.type,
+          description: fdata.description,
+        },
       };
-
-      msg.device = fdata.name;
-      msg.data["ieeeAdd"] = ieeeAdd;
-      msg.data["group"] = fdata.group;
-      msg.data["model"] = fdata.model;
-      msg.data["vendor"] = fdata.vendor;
-      msg.data["powerSource"] = fdata.powerSource;
-      msg.data["type"] = fdata.type;
-      msg.data["description"] = fdata.description;
 
       let resp_mqtt = await this.Cloud.publish(
         __prefix_cloud_topic + "attributes",
