@@ -9,6 +9,7 @@ module.exports = class Cloud {
 
   async connect(url, options) {
     try {
+      if (this.client != null) this.client.end();
       this.client = mqtt.connect(url, options); // create a client
       this.connected = true;
     } catch (error) {

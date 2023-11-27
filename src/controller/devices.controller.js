@@ -357,7 +357,8 @@ module.exports = class DevicesController {
 
           await fdev.save();
 
-          await this.CloudDevices.sendDeviceTelemetry(fdev.ieeeAdd, fdev.name);
+          if(fdev.registered)
+            await this.CloudDevices.sendDeviceTelemetry(fdev.ieeeAdd, fdev.name);
         }
       }
     } catch (error) {
@@ -539,6 +540,13 @@ module.exports = class DevicesController {
           where: { ieeeAdd: ieeeAdd },
         }
       );
+
+      let fdev = await MDM_DATABASE_MODEL.mdmDEVOVModel.findOne({
+        where: { ieeeAdd: ieeeAdd },
+      });
+
+      if(fdev != null)
+        await this.CloudDevices.disconnectDevice(fdev.name);
     } catch (error) {
       console.log(error);
     }
