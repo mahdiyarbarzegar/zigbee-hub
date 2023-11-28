@@ -12,8 +12,9 @@ const Validator = require("jsonschema").Validator;
 const v = new Validator();
 
 module.exports = class SettingController {
-  constructor(cloud) {
+  constructor(cloud, rpcCmds_queue) {
     this.Cloud = cloud;
+    this.rpcCmds_queue = rpcCmds_queue;
   }
 
   validateBySchema(json, schema) {
@@ -89,11 +90,11 @@ module.exports = class SettingController {
           await this.Cloud.disconnect();
 
           await this.Cloud.connect(url, options).then(() => {
-            CloudEvent(this.Cloud);
+            CloudEvent(this.Cloud, this.rpcCmds_queue);
           });
         } else if (this.Cloud.connected == false) {
           await this.Cloud.connect(url, options).then(() => {
-            CloudEvent(this.Cloud);
+            CloudEvent(this.Cloud, this.rpcCmds_queue);
           });
         }
       } else await this.Cloud.disconnect();

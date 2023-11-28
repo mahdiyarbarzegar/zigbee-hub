@@ -8,6 +8,7 @@ const {
   NetworkController,
   SettingController,
   Semaphores,
+  Queues,
 } = require("./src/init/modules.init");
 
 const Init = require("./src/init/init");
@@ -21,7 +22,8 @@ Init(
   DevicesController,
   NetworkController,
   SettingController,
-  Semaphores
+  Semaphores,
+  Queues
 ).then((resp) => {
   if (resp) {
     HardwareProcessor();

@@ -1,5 +1,5 @@
 module.exports = {
-  router: async function (topic, payload, packet) {
+  router: async function (topic, payload, packet, Queues) {
     try {
       console.log(JSON.parse(payload.toString()));
 

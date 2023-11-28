@@ -3,7 +3,7 @@ require("dotenv").config();
 var app = require("../cloud/router/cloud.route");
 const CloudDevices_t = require("../cloud/devices/devices.cloud");
 
-module.exports = async function (Cloud) {
+module.exports = async function (Cloud, rpcCmds_queue) {
   Cloud.client.on("connect", function (connack) {
     console.log(`Connected to the cloud.`);
 
@@ -35,6 +35,6 @@ module.exports = async function (Cloud) {
   });
 
   Cloud.client.on("message", function (topic, payload, packet) {
-    app.router(topic, payload, packet);
+    app.router(topic, payload, packet, rpcCmds_queue);
   });
 };
