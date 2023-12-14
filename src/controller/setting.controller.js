@@ -45,9 +45,6 @@ module.exports = class SettingController {
       );
       if (!tmp.val) throw tmp;
 
-      if (payload.url) {
-      }
-
       let fzig = await mdmSettingModel.findOne({
         order: [["createdAt", "DESC"]],
       });
@@ -55,7 +52,10 @@ module.exports = class SettingController {
       if (payload.cloudConnect) {
         const isIpPort = this.validateByIpPort(payload.cloudUrl);
         const isUrl = this.validateByURLParam(payload.cloudUrl, false);
-        const hasProtocol = this.validateByURLParam(payload.cloudUrl, true);
+        const isUrlwithProtocol = this.validateByURLParam(
+          payload.cloudUrl,
+          true
+        );
 
         if (!isIpPort && !isUrl)
           throw `The Cloud URL ${payload.cloudUrl} is incorrect.`;
@@ -65,8 +65,12 @@ module.exports = class SettingController {
 
         let url = "";
 
-        if (isUrl && hasProtocol) url = payload.cloudUrl;
-        else url = `mqtt://${payload.cloudUrl}`;
+        if (isUrlwithProtocol) {
+          url = payload.cloudUrl;
+        } else {
+          if (isIpPort) url = `mqtt://${payload.cloudUrl}`;
+          else url = `https://${payload.cloudUrl}`;
+        }
 
         console.log(url);
 
@@ -74,6 +78,7 @@ module.exports = class SettingController {
           username: payload.cloudAcsToken,
           password: payload.cloudPassword,
           clean: true,
+          keepalive: 0,
           connectTimeout: 4000,
         };
 
