@@ -10,10 +10,12 @@ const { MDM_SETTING_SCHEMAS } = require("../validator/setting.validator");
 const paramValidator = require("validator");
 const Validator = require("jsonschema").Validator;
 const v = new Validator();
+const __prefix_server_topic = `${process.env.ZIGBEE_HUB_BROKER_SERVER_TOPIC}/`;
 
 module.exports = class SettingController {
-  constructor(cloud) {
+  constructor(cloud, broker) {
     this.Cloud = cloud;
+    this.Broker = broker;
   }
 
   validateBySchema(json, schema) {
@@ -84,11 +86,11 @@ module.exports = class SettingController {
           await this.Cloud.disconnect();
 
           await this.Cloud.connect(url, options).then(() => {
-            CloudEvent(this.Cloud);
+            CloudEvent(this.Cloud, this.Broker);
           });
         } else if (this.Cloud.connected == false) {
           await this.Cloud.connect(url, options).then(() => {
-            CloudEvent(this.Cloud);
+            CloudEvent(this.Cloud, this.Broker);
           });
         }
       } else await this.Cloud.disconnect();

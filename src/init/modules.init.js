@@ -16,7 +16,7 @@ const DevicesController = new DeviceController_t(
   NetworkController,
   CloudDevices
 );
-const SettingController = new SettingController_t(Cloud);
+const SettingController = new SettingController_t(Cloud, Broker);
 
 let scenario_smph = new Semaphore_t.Semaphore(1);
 let deviceList_smph = new Semaphore_t.Semaphore(1);
