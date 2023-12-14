@@ -13,7 +13,7 @@ module.exports = async function (
 ) {
   try {
     await InitHardware();
-    await InitCloud(Cloud);
+    await InitCloud(Cloud, Broker);
     await InitBroker(
       Broker,
       DevicesController,

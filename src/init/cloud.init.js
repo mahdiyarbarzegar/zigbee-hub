@@ -2,7 +2,7 @@ const { mdmSettingModel } = require("../model/setting.entity");
 const paramValidator = require("validator");
 const CloudEvent = require("../cloud/event.cloud");
 
-module.exports = async function (Cloud) {
+module.exports = async function (Cloud, Broker) {
   try {
     let fzig = await mdmSettingModel.findOne({
       order: [["createdAt", "DESC"]],
@@ -39,7 +39,7 @@ module.exports = async function (Cloud) {
 
       if (Cloud.connected == false) {
         Cloud.connect(url, options).then(() => {
-          CloudEvent(Cloud);
+          CloudEvent(Cloud, Broker);
         });
       }
     }
