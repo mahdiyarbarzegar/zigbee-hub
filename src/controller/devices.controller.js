@@ -246,7 +246,9 @@ module.exports = class DevicesController {
           supported: dev.hasOwnProperty("supported") ? dev.supported : null,
           isRemoved: false,
           model: dev.hasOwnProperty("definition")
-            ? dev.definition.hasOwnProperty("model")
+            ? dev.definition == null
+              ? null
+              : dev.definition.hasOwnProperty("model")
               ? dev.definition.model
               : null
             : null,
@@ -255,7 +257,9 @@ module.exports = class DevicesController {
             ? dev.manufacturer
             : null,
           vendor: dev.hasOwnProperty("definition")
-            ? dev.definition.hasOwnProperty("vendor")
+            ? dev.definition == null
+              ? null
+              : dev.definition.hasOwnProperty("vendor")
               ? dev.definition.vendor
               : null
             : null,
@@ -264,7 +268,9 @@ module.exports = class DevicesController {
             : null,
           type: dev.hasOwnProperty("type") ? dev.type : null,
           description: dev.hasOwnProperty("definition")
-            ? dev.definition.hasOwnProperty("description")
+            ? dev.description == null
+              ? null
+              : dev.definition.hasOwnProperty("description")
               ? dev.definition.description
               : null
             : null,
@@ -357,8 +363,11 @@ module.exports = class DevicesController {
 
           await fdev.save();
 
-          if(fdev.registered)
-            await this.CloudDevices.sendDeviceTelemetry(fdev.ieeeAdd, fdev.name);
+          if (fdev.registered)
+            await this.CloudDevices.sendDeviceTelemetry(
+              fdev.ieeeAdd,
+              fdev.name
+            );
         }
       }
     } catch (error) {
@@ -545,8 +554,7 @@ module.exports = class DevicesController {
         where: { ieeeAdd: ieeeAdd },
       });
 
-      if(fdev != null)
-        await this.CloudDevices.disconnectDevice(fdev.name);
+      if (fdev != null) await this.CloudDevices.disconnectDevice(fdev.name);
     } catch (error) {
       console.log(error);
     }
