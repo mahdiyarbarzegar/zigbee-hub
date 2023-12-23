@@ -284,7 +284,9 @@ module.exports = class DevicesController {
         if (dev.hasOwnProperty("definition")) {
           this.dataHistoryTableGenerate(
             dev.friendly_name,
-            dev.definition.hasOwnProperty("exposes")
+            dev.definition == null
+              ? null
+              : dev.definition.hasOwnProperty("exposes")
               ? dev.definition.exposes
               : null
           ).then((res) => {
@@ -301,10 +303,14 @@ module.exports = class DevicesController {
         if (dev.hasOwnProperty("definition")) {
           this.propertyTableGenerate(
             dev.friendly_name,
-            dev.definition.hasOwnProperty("exposes")
+            dev.definition == null
+              ? null
+              : dev.definition.hasOwnProperty("exposes")
               ? dev.definition.exposes
               : null,
-            dev.definition.hasOwnProperty("options")
+            dev.definition == null
+              ? null
+              : dev.definition.hasOwnProperty("options")
               ? dev.definition.options
               : null
           ).then((res) => {
