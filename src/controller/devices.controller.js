@@ -61,6 +61,8 @@ module.exports = class DevicesController {
         unique: true,
       };
 
+      if (exposes == null) return null;
+
       for (const item in exposes) {
         if (exposes[item].hasOwnProperty("features")) {
           for (const item_in of exposes[item].features) {
@@ -124,6 +126,8 @@ module.exports = class DevicesController {
         primaryKey: true,
         unique: true,
       };
+
+      if (exposes == null) return null;
 
       const propList = exposes; //.concat(options);
 
@@ -290,10 +294,16 @@ module.exports = class DevicesController {
               ? dev.definition.exposes
               : null
           ).then((res) => {
-            MDM_DATABASE_MODEL.memDATAHISModel.push(res);
-            console.log(
-              `Data History Table for device ${dev.friendly_name} is ready to use!`
-            );
+            if (res == null)
+              console.log(
+                "Device Data History information json is corrupted!!!"
+              );
+            else {
+              MDM_DATABASE_MODEL.memDATAHISModel.push(res);
+              console.log(
+                `Data History Table for device ${dev.friendly_name} is ready to use!`
+              );
+            }
           });
         }
 
@@ -314,10 +324,14 @@ module.exports = class DevicesController {
               ? dev.definition.options
               : null
           ).then((res) => {
-            MDM_DATABASE_MODEL.memPROPModel.push(res);
-            console.log(
-              `Property Table for device ${dev.friendly_name} is ready to use!`
-            );
+            if (res == null)
+              console.log("Device Property information json is corrupted!!!");
+            else {
+              MDM_DATABASE_MODEL.memPROPModel.push(res);
+              console.log(
+                `Property Table for device ${dev.friendly_name} is ready to use!`
+              );
+            }
           });
         }
       }
