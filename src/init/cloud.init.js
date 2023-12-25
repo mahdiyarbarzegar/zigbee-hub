@@ -2,7 +2,7 @@ const { mdmSettingModel } = require("../model/setting.entity");
 const paramValidator = require("validator");
 const CloudEvent = require("../cloud/event.cloud");
 
-module.exports = async function (Cloud, Queues) {
+module.exports = async function (Cloud, Broker, Queues) {
   try {
     let fzig = await mdmSettingModel.findOne({
       order: [["createdAt", "DESC"]],
@@ -11,7 +11,7 @@ module.exports = async function (Cloud, Queues) {
     if (fzig.cloudConnect) {
       const isIpPort = validateByIpPort(fzig.cloudUrl);
       const isUrl = validateByURLParam(fzig.cloudUrl, false);
-      const isUrlwithProtocol = this.validateByURLParam(payload.cloudUrl, true);
+      const isUrlwithProtocol = validateByURLParam(fzig.cloudUrl, true);
 
       if (!isIpPort && !isUrl)
         throw `The Cloud URL ${fzig.cloudUrl} is incorrect.`;
@@ -21,10 +21,10 @@ module.exports = async function (Cloud, Queues) {
       let url = "";
 
       if (isUrlwithProtocol) {
-        url = payload.cloudUrl;
+        url = fzig.cloudUrl;
       } else {
-        if (isIpPort) url = `mqtt://${payload.cloudUrl}`;
-        else url = `https://${payload.cloudUrl}`;
+        if (isIpPort) url = `mqtt://${fzig.cloudUrl}`;
+        else url = `https://${fzig.cloudUrl}`;
       }
 
       const options = {
@@ -36,7 +36,7 @@ module.exports = async function (Cloud, Queues) {
 
       if (Cloud.connected == false) {
         Cloud.connect(url, options).then(() => {
-          CloudEvent(Cloud, Queues.rpcCmds_queue);
+          CloudEvent(Cloud, Broker, Queues.rpcCmds_queue);
         });
       }
     }

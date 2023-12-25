@@ -10,10 +10,12 @@ const { MDM_SETTING_SCHEMAS } = require("../validator/setting.validator");
 const paramValidator = require("validator");
 const Validator = require("jsonschema").Validator;
 const v = new Validator();
+const __prefix_server_topic = `${process.env.ZIGBEE_HUB_BROKER_SERVER_TOPIC}/`;
 
 module.exports = class SettingController {
-  constructor(cloud, rpcCmds_queue) {
+  constructor(cloud, broker, rpcCmds_queue) {
     this.Cloud = cloud;
+    this.Broker = broker;
     this.rpcCmds_queue = rpcCmds_queue;
   }
 
@@ -90,11 +92,11 @@ module.exports = class SettingController {
           await this.Cloud.disconnect();
 
           await this.Cloud.connect(url, options).then(() => {
-            CloudEvent(this.Cloud, this.rpcCmds_queue);
+            CloudEvent(this.Cloud, this.Broker, this.rpcCmds_queue);
           });
         } else if (this.Cloud.connected == false) {
           await this.Cloud.connect(url, options).then(() => {
-            CloudEvent(this.Cloud, this.rpcCmds_queue);
+            CloudEvent(this.Cloud, this.Broker, this.rpcCmds_queue);
           });
         }
       } else await this.Cloud.disconnect();

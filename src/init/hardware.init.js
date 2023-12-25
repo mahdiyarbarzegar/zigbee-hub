@@ -14,6 +14,10 @@ module.exports = async function () {
 
 async function init_powerModule() {
   try {
+    if (typeof global.resetFactorySignal === "undefined") {
+      global.resetFactorySignal = false;
+    }
+
     // run script to turn on module
 
     // update setting table

@@ -61,6 +61,8 @@ module.exports = class DevicesController {
         unique: true,
       };
 
+      if (exposes == null) return null;
+
       for (const item in exposes) {
         if (exposes[item].hasOwnProperty("features")) {
           for (const item_in of exposes[item].features) {
@@ -124,6 +126,8 @@ module.exports = class DevicesController {
         primaryKey: true,
         unique: true,
       };
+
+      if (exposes == null) return null;
 
       const propList = exposes; //.concat(options);
 
@@ -246,7 +250,9 @@ module.exports = class DevicesController {
           supported: dev.hasOwnProperty("supported") ? dev.supported : null,
           isRemoved: false,
           model: dev.hasOwnProperty("definition")
-            ? dev.definition.hasOwnProperty("model")
+            ? dev.definition == null
+              ? null
+              : dev.definition.hasOwnProperty("model")
               ? dev.definition.model
               : null
             : null,
@@ -255,7 +261,9 @@ module.exports = class DevicesController {
             ? dev.manufacturer
             : null,
           vendor: dev.hasOwnProperty("definition")
-            ? dev.definition.hasOwnProperty("vendor")
+            ? dev.definition == null
+              ? null
+              : dev.definition.hasOwnProperty("vendor")
               ? dev.definition.vendor
               : null
             : null,
@@ -264,7 +272,9 @@ module.exports = class DevicesController {
             : null,
           type: dev.hasOwnProperty("type") ? dev.type : null,
           description: dev.hasOwnProperty("definition")
-            ? dev.definition.hasOwnProperty("description")
+            ? dev.description == null
+              ? null
+              : dev.definition.hasOwnProperty("description")
               ? dev.definition.description
               : null
             : null,
@@ -278,14 +288,22 @@ module.exports = class DevicesController {
         if (dev.hasOwnProperty("definition")) {
           this.dataHistoryTableGenerate(
             dev.friendly_name,
-            dev.definition.hasOwnProperty("exposes")
+            dev.definition == null
+              ? null
+              : dev.definition.hasOwnProperty("exposes")
               ? dev.definition.exposes
               : null
           ).then((res) => {
-            MDM_DATABASE_MODEL.memDATAHISModel.push(res);
-            console.log(
-              `Data History Table for device ${dev.friendly_name} is ready to use!`
-            );
+            if (res == null)
+              console.log(
+                "Device Data History information json is corrupted!!!"
+              );
+            else {
+              MDM_DATABASE_MODEL.memDATAHISModel.push(res);
+              console.log(
+                `Data History Table for device ${dev.friendly_name} is ready to use!`
+              );
+            }
           });
         }
 
@@ -295,17 +313,25 @@ module.exports = class DevicesController {
         if (dev.hasOwnProperty("definition")) {
           this.propertyTableGenerate(
             dev.friendly_name,
-            dev.definition.hasOwnProperty("exposes")
+            dev.definition == null
+              ? null
+              : dev.definition.hasOwnProperty("exposes")
               ? dev.definition.exposes
               : null,
-            dev.definition.hasOwnProperty("options")
+            dev.definition == null
+              ? null
+              : dev.definition.hasOwnProperty("options")
               ? dev.definition.options
               : null
           ).then((res) => {
-            MDM_DATABASE_MODEL.memPROPModel.push(res);
-            console.log(
-              `Property Table for device ${dev.friendly_name} is ready to use!`
-            );
+            if (res == null)
+              console.log("Device Property information json is corrupted!!!");
+            else {
+              MDM_DATABASE_MODEL.memPROPModel.push(res);
+              console.log(
+                `Property Table for device ${dev.friendly_name} is ready to use!`
+              );
+            }
           });
         }
       }
@@ -357,8 +383,11 @@ module.exports = class DevicesController {
 
           await fdev.save();
 
-          if(fdev.registered)
-            await this.CloudDevices.sendDeviceTelemetry(fdev.ieeeAdd, fdev.name);
+          if (fdev.registered)
+            await this.CloudDevices.sendDeviceTelemetry(
+              fdev.ieeeAdd,
+              fdev.name
+            );
         }
       }
     } catch (error) {
@@ -545,8 +574,7 @@ module.exports = class DevicesController {
         where: { ieeeAdd: ieeeAdd },
       });
 
-      if(fdev != null)
-        await this.CloudDevices.disconnectDevice(fdev.name);
+      if (fdev != null) await this.CloudDevices.disconnectDevice(fdev.name);
     } catch (error) {
       console.log(error);
     }

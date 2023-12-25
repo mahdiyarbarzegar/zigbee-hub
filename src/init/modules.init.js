@@ -31,7 +31,11 @@ let Queues = {
   rpcCmds_queue,
 };
 
-const SettingController = new SettingController_t(Cloud, Queues.rpcCmds_queue);
+const SettingController = new SettingController_t(
+  Cloud,
+  Broker,
+  Queues.rpcCmds_queue
+);
 
 module.exports = {
   Cloud,
