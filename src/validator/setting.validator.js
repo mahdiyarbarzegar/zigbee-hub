@@ -8,7 +8,7 @@ const zigbeeSettingSchema = {
     homePlan: { type: ["string", "null"] },
     saveDataTimeWindow: { type: "boolean" },
     timeWindow: {
-      type: ["integer", "null"],
+      type: ["integer"],
       minimum: SETTING_CONST.SAVE_DATA_TIME_WINDOW.minimum,
       maximum: SETTING_CONST.SAVE_DATA_TIME_WINDOW.maximum,
     },
