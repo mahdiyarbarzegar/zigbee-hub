@@ -1,6 +1,5 @@
 var z2mRouter = require("./zigbee2mqtt/z2m.route");
 var zhRouter = require("./zigbee_hub/zh.route");
-const { RESET_FACTORY_SIGNAL } = require("../utils/setting.utils");
 
 const __prefix_z2m_topic = `${process.env.ZIGBEE_HUB_BROKER_MAIN_TOPIC}`;
 const __prefix_server_topic = `${process.env.ZIGBEE_HUB_BROKER_SERVER_TOPIC}`;
@@ -49,7 +48,7 @@ module.exports = {
           break;
         }
         case __prefix_reset_topic: {
-          RESET_FACTORY_SIGNAL = true;
+          global.resetFactorySignal = true;
           break;
         }
         default: {
