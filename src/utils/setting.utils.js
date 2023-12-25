@@ -13,7 +13,7 @@ const ZIGBEE_CLOUD_CONNECTION_STATE = {
   CONNECTED: 2,
 };
 
-const RESET_FACTORY_SIGNAL = false;
+let RESET_FACTORY_SIGNAL = false;
 
 module.exports = {
   SETTING_CONST,
