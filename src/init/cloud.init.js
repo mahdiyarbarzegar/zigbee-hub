@@ -11,10 +11,7 @@ module.exports = async function (Cloud, Broker) {
     if (fzig.cloudConnect) {
       const isIpPort = validateByIpPort(fzig.cloudUrl);
       const isUrl = validateByURLParam(fzig.cloudUrl, false);
-      const isUrlwithProtocol = this.validateByURLParam(
-        payload.cloudUrl,
-        true
-      );
+      const isUrlwithProtocol = validateByURLParam(fzig.cloudUrl, true);
 
       if (!isIpPort && !isUrl)
         throw `The Cloud URL ${fzig.cloudUrl} is incorrect.`;
@@ -24,10 +21,10 @@ module.exports = async function (Cloud, Broker) {
       let url = "";
 
       if (isUrlwithProtocol) {
-        url = payload.cloudUrl;
+        url = fzig.cloudUrl;
       } else {
-        if (isIpPort) url = `mqtt://${payload.cloudUrl}`;
-        else url = `https://${payload.cloudUrl}`;
+        if (isIpPort) url = `mqtt://${fzig.cloudUrl}`;
+        else url = `https://${fzig.cloudUrl}`;
       }
 
       const options = {

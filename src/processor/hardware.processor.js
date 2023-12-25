@@ -6,7 +6,7 @@ const { sequelize } = require("../model/base.entity");
 
 const { mdmSettingModel } = require("../model/setting.entity");
 const { mdmNETModel } = require("../model/network.entity");
-
+const { RESET_FACTORY_SIGNAL } = require("../utils/setting.utils");
 let GPIO_LED = false;
 
 module.exports = async function () {
@@ -30,12 +30,14 @@ async function gpioController_Task() {
   });
   if (fnet == null) return false;
 
-  if (fset.isOn) {
+  if (fset.isOn && RESET_FACTORY_SIGNAL == false) {
     if (fnet.permit_join) {
       GPIO_LED = !GPIO_LED;
 
       // toggle the led
-      script = `echo ${GPIO_LED ? 0 : 1} > ${process.env.ZIGBEE_HUB_HARDWARE_GPIO_LED}`;
+      script = `echo ${GPIO_LED ? 0 : 1} > ${
+        process.env.ZIGBEE_HUB_HARDWARE_GPIO_LED
+      }`;
       resp = await runShellCmd(script);
       if (resp.err == null) console.log(`LED GPIO is ${GPIO_LED}`);
       else console.log(resp);
