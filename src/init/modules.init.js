@@ -8,16 +8,6 @@ const SettingController_t = require("../controller/setting.controller");
 const Semaphore_t = require("../utils/semaphore.utils");
 const Queue_t = require("../utils/queue.utils");
 
-const Cloud = new Cloud_t(mqtt);
-const CloudDevices = new CloudDevices_t(Cloud);
-const Broker = new Broker_t(mqtt);
-const NetworkController = new NetworkController_t(Broker);
-const DevicesController = new DeviceController_t(
-  Broker,
-  NetworkController,
-  CloudDevices
-);
-
 let scenario_smph = new Semaphore_t.Semaphore(1);
 let deviceList_smph = new Semaphore_t.Semaphore(1);
 let rpcCmds_queue = new Queue_t();
@@ -30,6 +20,16 @@ let Semaphores = {
 let Queues = {
   rpcCmds_queue,
 };
+
+const Cloud = new Cloud_t(mqtt);
+const CloudDevices = new CloudDevices_t(Cloud);
+const Broker = new Broker_t(mqtt);
+const NetworkController = new NetworkController_t(Broker);
+const DevicesController = new DeviceController_t(
+  Broker,
+  NetworkController,
+  CloudDevices
+);
 
 const SettingController = new SettingController_t(
   Cloud,

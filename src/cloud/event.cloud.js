@@ -26,6 +26,13 @@ module.exports = async function (Cloud, Broker, rpcCmds_queue) {
     cloudStatusReport(Broker, ZIGBEE_CLOUD_CONNECTION_STATE.CONNECTING);
   });
 
+  Cloud.client.on('offline', () => {
+    console.log('MQTT client is offline...');
+  
+    // Handle offline state and attempt to reconnect
+    Cloud.client.reconnect();
+  });
+
   Cloud.client.on("close", function () {
     console.log("Disconnected from cloud");
     Cloud.connected = false;
@@ -39,7 +46,7 @@ module.exports = async function (Cloud, Broker, rpcCmds_queue) {
   });
 
   Cloud.client.on("message", function (topic, payload, packet) {
-    app.router(topic, payload, packet, rpcCmds_queue);
+    app.router(topic, payload, packet, Cloud, rpcCmds_queue);
   });
 };
 

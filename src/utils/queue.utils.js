@@ -9,18 +9,19 @@ module.exports = class Queue {
 
   // add element
   enqueue(element) {
-    this.#length = this.queue.push(element);
+    this.#length = this.#queue.push(element);
   }
 
   // remove first element
   dequeue() {
     if (this.#length > 0) {
-      return this.queue.shift();
+      this.#length--;
+      return this.#queue.shift();
     } else return null;
   }
 
   peek() {
-    return this.queue[this.#length - 1];
+    return this.#queue[this.#length - 1];
   }
 
   size() {
@@ -32,7 +33,7 @@ module.exports = class Queue {
   }
 
   clear() {
-    this.queue = [];
+    this.#queue = [];
     this.#length = 0;
   }
 };

@@ -75,6 +75,8 @@ module.exports = class SettingController {
 
         console.log(url);
 
+        await fzig.save();
+
         const options = {
           username: payload.cloudAcsToken,
           password: payload.cloudPassword,
@@ -104,8 +106,6 @@ module.exports = class SettingController {
       for (const item in payload) {
         fzig[item] = payload[item];
       }
-
-      await fzig.save();
     } catch (error) {
       console.log(error);
     }

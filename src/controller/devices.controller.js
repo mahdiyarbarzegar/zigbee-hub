@@ -662,14 +662,13 @@ module.exports = class DevicesController {
       });
 
       if (fdev.verified == true) {
-        this.Broker.publish(
+        await this.Broker.publish(
           __prefix_z2m_topic + friendlyName + "/set",
           JSON.stringify(payload),
-          0,
+          2,
           false,
           function (error) {
             if (error) {
-              console.log(error);
             } else {
               console.log(
                 `Command ${JSON.stringify(payload)} published successfully.`

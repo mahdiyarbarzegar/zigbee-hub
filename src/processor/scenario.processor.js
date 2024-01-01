@@ -42,8 +42,6 @@ module.exports = async function (DevicesController, Semaphores) {
 };
 
 async function smartScenario_Task(DevicesController) {
-  console.log("////////////**** smart scenario ****////////////");
-
   let nowDate = new Date();
 
   let scenario_list = await mdmSmartScenario.findAll({
@@ -62,6 +60,7 @@ async function smartScenario_Task(DevicesController) {
   });
 
   for (const senario of scenario_list) {
+    console.log("////////////**** smart scenario ****////////////");
     //console.log(senario.toJSON());
 
     if (senario.expireAt != null) {
