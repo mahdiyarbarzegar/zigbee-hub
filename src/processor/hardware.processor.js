@@ -12,7 +12,9 @@ let GPIO_LED = false;
 module.exports = async function () {
   try {
     const taskTimer = setInterval(function () {
-      gpioController_Task();
+      if (process.env.DEVELOP == "0") {
+        gpioController_Task();
+      }
     }, 500);
   } catch (error) {
     console.log(error);

@@ -669,7 +669,6 @@ module.exports = class DevicesController {
           false,
           function (error) {
             if (error) {
-              console.log(error);
             } else {
               console.log(
                 `Command ${JSON.stringify(payload)} published successfully.`

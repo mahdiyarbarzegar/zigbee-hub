@@ -12,6 +12,14 @@ module.exports = class Cloud {
       if (this.client != null) this.client.end();
       this.client = mqtt.connect(url, options); // create a client
       this.connected = true;
+
+      // Optionally, set a ping interval to keep the connection alive
+      this.client.pingreq = setInterval(() => {
+        if (this.connected) {
+          console.log('Ping request published to the cloud.')
+          this.client.publish("ping", "ping"); // Publish a ping message
+        }
+      }, 60000);
     } catch (error) {
       console.log(error);
       return null;
@@ -22,6 +30,7 @@ module.exports = class Cloud {
     try {
       this.client.end();
       this.connected = false;
+      clearInterval(this.client.pingreq);
     } catch (error) {
       console.log();
       return null;

@@ -20,6 +20,7 @@ module.exports = class CloudDevices {
       for (const dev of devices) {
         await this.connectDevice(dev.name);
         await this.sendDeviceAttributes(dev.ieeeAdd);
+        await this.sendDeviceTelemetry(dev.ieeeAdd, dev.name);
       }
 
       return true;

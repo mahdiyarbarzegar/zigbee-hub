@@ -9,11 +9,12 @@ module.exports = async function (
   DevicesController,
   NetworkController,
   SettingController,
-  Semaphores
+  Semaphores,
+  Queues
 ) {
   try {
     await InitHardware();
-    await InitCloud(Cloud, Broker);
+    await InitCloud(Cloud, Broker, Queues);
     await InitBroker(
       Broker,
       DevicesController,

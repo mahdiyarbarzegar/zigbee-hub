@@ -5,7 +5,7 @@ const CloudDevices_t = require("../cloud/devices/devices.cloud");
 const { ZIGBEE_CLOUD_CONNECTION_STATE } = require("../utils/setting.utils");
 const __prefix_server_topic = `${process.env.ZIGBEE_HUB_BROKER_SERVER_TOPIC}/`;
 
-module.exports = async function (Cloud, Broker) {
+module.exports = async function (Cloud, Broker, rpcCmds_queue) {
   Cloud.client.on("connect", function (connack) {
     console.log(`Connected to the cloud.`);
 
@@ -26,6 +26,13 @@ module.exports = async function (Cloud, Broker) {
     cloudStatusReport(Broker, ZIGBEE_CLOUD_CONNECTION_STATE.CONNECTING);
   });
 
+  Cloud.client.on('offline', () => {
+    console.log('MQTT client is offline...');
+  
+    // Handle offline state and attempt to reconnect
+    Cloud.client.reconnect();
+  });
+
   Cloud.client.on("close", function () {
     console.log("Disconnected from cloud");
     Cloud.connected = false;
@@ -39,7 +46,7 @@ module.exports = async function (Cloud, Broker) {
   });
 
   Cloud.client.on("message", function (topic, payload, packet) {
-    app.router(topic, payload, packet);
+    app.router(topic, payload, packet, Cloud, rpcCmds_queue);
   });
 };
 
