@@ -1,16 +1,20 @@
-const DevicesController = require("../../controller/devices.controller");
-const NetworkController = require("../../controller/network.controller");
 var eventRouter = require("./event.route");
 var responseRouter = require("./response.route");
 var deviceRouter = require("./devices.route");
 
 module.exports = {
-  async function(topic, payload, packet, scenario_smph, deviceList_smph) {
+  async function(
+    topic,
+    payload,
+    packet,
+    DevicesController,
+    NetworkController,
+    SettingController,
+    scenario_smph,
+    deviceList_smph
+  ) {
     try {
       const header_topic = topic.split("/").slice(0, 2).join("/");
-      //const body_topic = topic.split('/').slice(2).join('/');
-      //console.log(JSON.parse(payload.toString()));
-      //console.log(`Topic: ${topic}, Message: ${payload}, QoS: ${packet.qos}`);
 
       switch (header_topic) {
         case "bridge/info": {
@@ -30,25 +34,35 @@ module.exports = {
         }
         case "bridge/event": {
           console.log("bridge/event");
-          eventRouter.function(JSON.parse(payload.toString()));
+
+          eventRouter.function(
+            JSON.parse(payload.toString()),
+            DevicesController
+          );
           break;
         }
         case "bridge/response": {
           var respTopic = topic.split("/").slice(2).join("/");
           console.log(respTopic);
-          responseRouter.function(respTopic, JSON.parse(payload.toString()));
+
+          responseRouter.function(
+            respTopic,
+            JSON.parse(payload.toString()),
+            DevicesController
+          );
           break;
         }
         default: {
           // routing for friendly name of devices
           var deviceRoute = topic;
           console.log(deviceRoute);
+
           deviceRouter.function(
             deviceRoute,
             JSON.parse(payload.toString()),
-            scenario_smph
+            scenario_smph,
+            DevicesController
           );
-
           break;
         }
       }

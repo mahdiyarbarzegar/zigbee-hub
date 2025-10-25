@@ -1,16 +1,25 @@
-const DevicesController = require("../../controller/devices.controller");
-const NetworkController = require("../../controller/network.controller");
-const ScenarioController = require("../../controller/scenario.controller");
+const ScenarioController_t = require("../../controller/scenario.controller");
+
+const ScenarioController = new ScenarioController_t();
 
 var deviceRouter = require("./devices.zh.route");
 
 module.exports = {
-  async function(topic, payload, packet) {
+  async function(
+    topic,
+    payload,
+    packet,
+    DevicesController,
+    NetworkController,
+    SettingController
+  ) {
     try {
-      //console.log(JSON.parse(payload.toString()));
-      //console.log(`Topic: ${topic}, Message: ${payload}, QoS: ${packet.qos}`);
-
       switch (topic) {
+        case "setting": {
+          console.log(JSON.parse(payload.toString()));
+          SettingController.submitSetting(JSON.parse(payload.toString()));
+          break;
+        }
         case "network/permit_join": {
           console.log(JSON.parse(payload.toString()));
           NetworkController.permitJoin(JSON.parse(payload.toString()));
@@ -40,11 +49,21 @@ module.exports = {
           ScenarioController.deleteScenario(JSON.parse(payload.toString()));
           break;
         }
+        case "smart/active": {
+          console.log(JSON.parse(payload.toString()));
+          ScenarioController.activeScenario(JSON.parse(payload.toString()));
+          break;
+        }
         default: {
           // routing for friendly name of devices
           var deviceRoute = topic;
           console.log(deviceRoute);
-          deviceRouter.function(deviceRoute, JSON.parse(payload.toString()));
+          deviceRouter.function(
+            deviceRoute,
+            JSON.parse(payload.toString()),
+            DevicesController,
+            NetworkController
+          );
           break;
         }
       }

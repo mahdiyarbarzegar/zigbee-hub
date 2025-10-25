@@ -1,17 +1,52 @@
 const { Sequelize, DataTypes } = require("sequelize");
 const { sequelize } = require("../model/base.entity");
-const Broker = require("../broker/mqtt.broker");
 const {
   MDM_DATABASE_MODEL,
   MDM_DEVICE_LIST,
 } = require("../model/devices.entity");
 const networkController = require("./network.controller");
+const { mdmSettingModel } = require("../model/setting.entity");
 
-const __prefix_z2m_topic = `${process.env.BROKER_MAIN_TOPIC}/`;
-const __prefix_server_topic = `${process.env.BROKER_SERVER_TOPIC}/`;
+const __prefix_z2m_topic = `${process.env.ZIGBEE_HUB_BROKER_MAIN_TOPIC}/`;
+const __prefix_server_topic = `${process.env.ZIGBEE_HUB_BROKER_SERVER_TOPIC}/`;
 
-class DevicesController {
-  constructor() {}
+module.exports = class DevicesController {
+  constructor(Broker, NetworkController, CloudDevices) {
+    this.Broker = Broker;
+    this.NetworkController = NetworkController;
+    this.CloudDevices = CloudDevices;
+  }
+
+  async recNewTimeWindow(tableNum, timeWindow) {
+    let lastRecord = await MDM_DATABASE_MODEL.memDATAHISModel[tableNum].findOne(
+      {
+        order: [["createdAt", "DESC"]],
+      }
+    );
+
+    let resp = { record: true, lastRecId: null };
+
+    if (lastRecord == null) return resp;
+    if (timeWindow == 0 || timeWindow == null) return resp;
+
+    const nowTime = new Date();
+    const lastRecTime = new Date(lastRecord.updatedAt);
+
+    let nowTimeStamp = parseInt(
+      (nowTime.getHours() * 60 + nowTime.getMinutes()) / timeWindow
+    );
+
+    let lastRecTimeStamp = parseInt(
+      (lastRecTime.getHours() * 60 + lastRecTime.getMinutes()) / timeWindow
+    );
+
+    if (nowTimeStamp == lastRecTimeStamp) {
+      resp.record = false;
+      resp.lastRecId = lastRecord.id;
+
+      return resp;
+    } else return resp;
+  }
 
   async dataHistoryTableGenerate(friendlyName, exposes) {
     try {
@@ -25,6 +60,8 @@ class DevicesController {
         primaryKey: true,
         unique: true,
       };
+
+      if (exposes == null) return null;
 
       for (const item in exposes) {
         if (exposes[item].hasOwnProperty("features")) {
@@ -89,6 +126,8 @@ class DevicesController {
         primaryKey: true,
         unique: true,
       };
+
+      if (exposes == null) return null;
 
       const propList = exposes; //.concat(options);
 
@@ -194,79 +233,106 @@ class DevicesController {
       MDM_DATABASE_MODEL.memPROPModel.length = 0;
       MDM_DEVICE_LIST.mdmDEVList.length = 0;
 
-      for (const item in payload) {
-        if (payload[item].type != "Coordinator") {
-          console.log(
-            `Add device info ${payload[item].friendly_name} in to overview table.`
-          );
-          MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
-            ieeeAdd: payload[item].ieee_address,
-            friendlyName: payload[item].friendly_name,
-            supported: payload[item].hasOwnProperty("supported")
-              ? payload[item].supported
-              : null,
-            isRemoved: false,
-            model: payload[item].hasOwnProperty("definition")
-              ? payload[item].definition.hasOwnProperty("model")
-                ? payload[item].definition.model
-                : null
-              : null,
-            modelID: payload[item].hasOwnProperty("model_id")
-              ? payload[item].model_id
-              : null,
-            manufacturer: payload[item].hasOwnProperty("manufacturer")
-              ? payload[item].manufacturer
-              : null,
-            vendor: payload[item].hasOwnProperty("definition")
-              ? payload[item].definition.hasOwnProperty("vendor")
-                ? payload[item].definition.vendor
-                : null
-              : null,
-            powerSource: payload[item].hasOwnProperty("power_source")
-              ? payload[item].power_source
-              : null,
-            type: payload[item].hasOwnProperty("type")
-              ? payload[item].type
-              : null,
-            description: payload[item].hasOwnProperty("definition")
-              ? payload[item].definition.hasOwnProperty("description")
-                ? payload[item].definition.description
-                : null
-              : null,
-          });
+      for (const dev of payload) {
+        if (
+          dev.type.toLowerCase() == "coordinator" ||
+          dev.type.toLowerCase() == "unknown"
+        )
+          continue;
 
-          MDM_DEVICE_LIST.mdmDEVList.push(payload[item].friendly_name);
+        console.log(
+          `Add device info ${dev.friendly_name} in to overview table.`
+        );
 
-          console.log(
-            `Update & Create Data History Table for device ${payload[item].friendly_name}...`
-          );
-          if (payload[item].hasOwnProperty("definition")) {
-            this.dataHistoryTableGenerate(
-              payload[item].friendly_name,
-              payload[item].definition.exposes
-            ).then((res) => {
+        MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
+          ieeeAdd: dev.ieee_address,
+          friendlyName: dev.friendly_name,
+          supported: dev.hasOwnProperty("supported") ? dev.supported : null,
+          isRemoved: false,
+          model: dev.hasOwnProperty("definition")
+            ? dev.definition == null
+              ? null
+              : dev.definition.hasOwnProperty("model")
+              ? dev.definition.model
+              : null
+            : null,
+          modelID: dev.hasOwnProperty("model_id") ? dev.model_id : null,
+          manufacturer: dev.hasOwnProperty("manufacturer")
+            ? dev.manufacturer
+            : null,
+          vendor: dev.hasOwnProperty("definition")
+            ? dev.definition == null
+              ? null
+              : dev.definition.hasOwnProperty("vendor")
+              ? dev.definition.vendor
+              : null
+            : null,
+          powerSource: dev.hasOwnProperty("power_source")
+            ? dev.power_source
+            : null,
+          type: dev.hasOwnProperty("type") ? dev.type : null,
+          description: dev.hasOwnProperty("definition")
+            ? dev.description == null
+              ? null
+              : dev.definition.hasOwnProperty("description")
+              ? dev.definition.description
+              : null
+            : null,
+        });
+
+        MDM_DEVICE_LIST.mdmDEVList.push(dev.friendly_name);
+
+        console.log(
+          `Update & Create Data History Table for device ${dev.friendly_name}...`
+        );
+        if (dev.hasOwnProperty("definition")) {
+          this.dataHistoryTableGenerate(
+            dev.friendly_name,
+            dev.definition == null
+              ? null
+              : dev.definition.hasOwnProperty("exposes")
+              ? dev.definition.exposes
+              : null
+          ).then((res) => {
+            if (res == null)
+              console.log(
+                "Device Data History information json is corrupted!!!"
+              );
+            else {
               MDM_DATABASE_MODEL.memDATAHISModel.push(res);
               console.log(
-                `Data History Table for device ${payload[item].friendly_name} is ready to use!`
+                `Data History Table for device ${dev.friendly_name} is ready to use!`
               );
-            });
-          }
+            }
+          });
+        }
 
-          console.log(
-            `Update & Create Property Table for device ${payload[item].friendly_name}...`
-          );
-          if (payload[item].hasOwnProperty("definition")) {
-            this.propertyTableGenerate(
-              payload[item].friendly_name,
-              payload[item].definition.exposes,
-              payload[item].definition.options
-            ).then((res) => {
+        console.log(
+          `Update & Create Property Table for device ${dev.friendly_name}...`
+        );
+        if (dev.hasOwnProperty("definition")) {
+          this.propertyTableGenerate(
+            dev.friendly_name,
+            dev.definition == null
+              ? null
+              : dev.definition.hasOwnProperty("exposes")
+              ? dev.definition.exposes
+              : null,
+            dev.definition == null
+              ? null
+              : dev.definition.hasOwnProperty("options")
+              ? dev.definition.options
+              : null
+          ).then((res) => {
+            if (res == null)
+              console.log("Device Property information json is corrupted!!!");
+            else {
               MDM_DATABASE_MODEL.memPROPModel.push(res);
               console.log(
-                `Property Table for device ${payload[item].friendly_name} is ready to use!`
+                `Property Table for device ${dev.friendly_name} is ready to use!`
               );
-            });
-          }
+            }
+          });
         }
       }
     } catch (error) {
@@ -280,17 +346,48 @@ class DevicesController {
         where: { friendlyName: friendlyName },
       });
 
-      if (fdev != null) {
+      let fset = await mdmSettingModel.findOne({
+        order: [["createdAt", "DESC"]],
+      });
+
+      if (fdev != null && fset != null) {
         if (fdev.verified == true) {
-          console.log(`payload for ${friendlyName} has been saved.`);
+          if (fset.saveDataTimeWindow) {
+            const resp = await this.recNewTimeWindow(tableNum, fset.timeWindow);
 
-          console.log(tableNum);
+            if (resp.record) {
+              console.log(`new record for ${friendlyName} has been saved.`);
 
-          MDM_DATABASE_MODEL.memDATAHISModel[tableNum].create(payload);
+              await MDM_DATABASE_MODEL.memDATAHISModel[tableNum].create(
+                payload
+              );
+            } else {
+              console.log(`last record for ${friendlyName} has been updated.`);
+
+              await MDM_DATABASE_MODEL.memDATAHISModel[tableNum].update(
+                payload,
+                {
+                  where: { id: resp.lastRecId },
+                }
+              );
+            }
+          } else {
+            console.log(`new record for ${friendlyName} has been saved.`);
+
+            await MDM_DATABASE_MODEL.memDATAHISModel[tableNum].create(payload);
+          }
+
+          //console.log(payload);
 
           fdev.status = true;
 
-          fdev.save();
+          await fdev.save();
+
+          if (fdev.registered)
+            await this.CloudDevices.sendDeviceTelemetry(
+              fdev.ieeeAdd,
+              fdev.name
+            );
         }
       }
     } catch (error) {
@@ -306,7 +403,7 @@ class DevicesController {
 
       console.log(`Device ${friendlyName} is ${payload.state}.`);
 
-      MDM_DATABASE_MODEL.mdmDEVOVModel.update(
+      await MDM_DATABASE_MODEL.mdmDEVOVModel.update(
         {
           status: state,
           isRemoved: false,
@@ -322,48 +419,139 @@ class DevicesController {
 
   async joinedDevice(friendlyName, ieeeAdd) {
     try {
-      MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
-        ieeeAdd: ieeeAdd,
-        friendlyName: friendlyName,
-        isRemoved: false,
-      });
+      await MDM_DATABASE_MODEL.mdmDEVOVModel
+        .upsert({
+          ieeeAdd: ieeeAdd,
+          friendlyName: friendlyName,
+          status: true,
+          isRemoved: false,
+        })
+        .then(([instance, created]) => {
+          MDM_DATABASE_MODEL.mdmDEVOVModel
+            .findOne({
+              where: { ieeeAdd: ieeeAdd },
+            })
+            .then((resp) => {
+              if (resp.model != null) {
+                const message = {
+                  ieeeAdd: resp.ieeeAdd,
+                  model: resp.model,
+                };
 
-      console.log(`Device ${ieeeAdd} joined.`);
+                this.Broker.publish(
+                  __prefix_server_topic + "event/device_joined",
+                  JSON.stringify(message),
+                  0,
+                  false,
+                  function (error) {
+                    if (error) {
+                      console.log(error);
+                    } else {
+                      console.log(
+                        `Device_joined event of device ${resp.model} published successfully in joined device stage.`
+                      );
+                    }
+                  }
+                );
+
+                this.NetworkController.permitJoinStatic("false");
+              } else console.log(`Device ${ieeeAdd} joined.`);
+            });
+        });
     } catch (error) {
       console.log(error);
     }
   }
 
-  async interviewedDevice(friendlyName, ieeeAdd, model) {
+  async announcedDevice(friendlyName, ieeeAdd) {
     try {
-      MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
-        ieeeAdd: ieeeAdd,
-        friendlyName: friendlyName,
-        isRemoved: false,
-        verified: false,
-      });
+      await MDM_DATABASE_MODEL.mdmDEVOVModel
+        .upsert({
+          ieeeAdd: ieeeAdd,
+          friendlyName: friendlyName,
+          status: true,
+          isRemoved: false,
+        })
+        .then(([instance, created]) => {
+          MDM_DATABASE_MODEL.mdmDEVOVModel
+            .findOne({
+              where: { ieeeAdd: ieeeAdd },
+            })
+            .then((resp) => {
+              if (resp.model != null) {
+                const message = {
+                  ieeeAdd: resp.ieeeAdd,
+                  model: resp.model,
+                };
 
-      const message = { ieeeAdd: ieeeAdd, model: model };
+                this.Broker.publish(
+                  __prefix_server_topic + "event/device_joined",
+                  JSON.stringify(message),
+                  0,
+                  false,
+                  function (error) {
+                    if (error) {
+                      console.log(error);
+                    } else {
+                      console.log(
+                        `Device_joined event of device ${resp.model} published successfully in announce device stage.`
+                      );
+                    }
+                  }
+                );
 
-      Broker.publish(
-        __prefix_server_topic + "event/device_joined",
-        JSON.stringify(message),
-        0,
-        false,
-        function (error) {
-          if (error) {
-            console.log(error);
-          } else {
-            console.log(
-              `Device_joined event of device ${model} published successfully.`
-            );
+                this.NetworkController.permitJoinStatic("false");
+              } else console.log(`Device ${ieeeAdd} joined.`);
+            });
+        });
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async interviewedDevice(data) {
+    try {
+      if (data.status == "successful") {
+        await MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
+          ieeeAdd: data.ieee_address,
+          friendlyName: data.friendly_name,
+          model: data.definition.model,
+          status: true,
+          isRemoved: false,
+        });
+
+        const message = {
+          ieeeAdd: data.ieee_address,
+          model: data.definition.model,
+        };
+
+        this.Broker.publish(
+          __prefix_server_topic + "event/device_joined",
+          JSON.stringify(message),
+          0,
+          false,
+          function (error) {
+            if (error) {
+              console.log(error);
+            } else {
+              console.log(
+                `Device_joined event of device ${data.definition.model} published successfully.`
+              );
+            }
           }
-        }
-      );
+        );
 
-      networkController.permitJoinStatic("false");
+        this.NetworkController.permitJoinStatic("false");
 
-      console.log(`Device ${ieeeAdd} intreviewed.`);
+        console.log(`Device ${data.ieee_address} intreviewed successfully.`);
+      } else if (data.status == "failed") {
+        await MDM_DATABASE_MODEL.mdmDEVOVModel.upsert({
+          ieeeAdd: data.ieee_address,
+          friendlyName: data.friendly_name,
+          status: false,
+          isRemoved: true,
+        });
+      }
     } catch (error) {
       console.log(error);
     }
@@ -372,16 +560,21 @@ class DevicesController {
   async leaveDevice(ieeeAdd, friendlyName) {
     try {
       console.log(`Device ${ieeeAdd} leaved the network.`);
-      MDM_DATABASE_MODEL.mdmDEVOVModel.update(
+      await MDM_DATABASE_MODEL.mdmDEVOVModel.update(
         {
           status: false,
-          verified: false,
           isRemoved: true,
         },
         {
           where: { ieeeAdd: ieeeAdd },
         }
       );
+
+      let fdev = await MDM_DATABASE_MODEL.mdmDEVOVModel.findOne({
+        where: { ieeeAdd: ieeeAdd },
+      });
+
+      if (fdev != null) await this.CloudDevices.disconnectDevice(fdev.name);
     } catch (error) {
       console.log(error);
     }
@@ -393,7 +586,7 @@ class DevicesController {
 
       if (status == "ok") {
         let friendlyName = payload.data.id;
-        MDM_DATABASE_MODEL.mdmDEVOVModel.update(
+        await MDM_DATABASE_MODEL.mdmDEVOVModel.update(
           {
             status: false,
             verified: false,
@@ -403,6 +596,8 @@ class DevicesController {
             where: { friendlyName: friendlyName },
           }
         );
+
+        await this.CloudDevices.disconnectDevice(payload.name);
       } else {
         console.log(payload.error);
       }
@@ -416,7 +611,6 @@ class DevicesController {
       let fdev = await MDM_DATABASE_MODEL.mdmDEVOVModel.update(
         {
           verified: true,
-          isRemoved: false,
         },
         {
           where: { friendlyName: friendlyName },
@@ -426,6 +620,8 @@ class DevicesController {
       if (fdev != null) {
         console.log(`Device ${friendlyName} has been successfully verified.`);
       }
+
+      await this.NetworkController.removeUnverifiedDevices();
     } catch (error) {
       console.log(error);
     }
@@ -448,6 +644,9 @@ class DevicesController {
         console.log(
           `Device ${friendlyName} has been successfully registred by name: ${payload.name}, group: ${payload.group}.`
         );
+
+        await this.CloudDevices.connectDevice(payload.name);
+        await this.CloudDevices.sendDeviceAttributes(friendlyName);
       }
     } catch (error) {
       console.log(error);
@@ -463,14 +662,13 @@ class DevicesController {
       });
 
       if (fdev.verified == true) {
-        Broker.publish(
+        this.Broker.publish(
           __prefix_z2m_topic + friendlyName + "/set",
           JSON.stringify(payload),
           0,
           false,
           function (error) {
             if (error) {
-              console.log(error);
             } else {
               console.log(
                 `Command ${JSON.stringify(payload)} published successfully.`
@@ -494,7 +692,7 @@ class DevicesController {
         message.status = false;
       }
 
-      Broker.publish(
+      await this.Broker.publish(
         __prefix_server_topic + "event/permit_join",
         JSON.stringify(message),
         0,
@@ -513,6 +711,4 @@ class DevicesController {
       console.log(error);
     }
   }
-}
-
-module.exports = new DevicesController();
+};

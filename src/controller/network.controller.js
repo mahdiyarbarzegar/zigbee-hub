@@ -1,17 +1,20 @@
 require("dotenv").config();
 const { Sequelize, DataTypes } = require("sequelize");
 const { sequelize } = require("../model/base.entity");
-const Broker = require("../broker/mqtt.broker");
 const { mdmNETModel } = require("../model/network.entity");
 const {
   MDM_DATABASE_MODEL,
   MDM_DEVICE_LIST,
 } = require("../model/devices.entity");
+const { timeEnd } = require("console");
+const CloudDevices = require("../cloud/devices/devices.cloud");
 
-const __prefix_topic = `${process.env.BROKER_MAIN_TOPIC}/`;
+const __prefix_topic = `${process.env.ZIGBEE_HUB_BROKER_MAIN_TOPIC}/`;
 
-class NetworkController {
-  constructor() {}
+module.exports = class NetworkController {
+  constructor(Broker) {
+    this.Broker = Broker;
+  }
 
   async networkInfoUpdate(payload) {
     try {
@@ -26,7 +29,9 @@ class NetworkController {
         network_panId: payload.network.pan_id,
         log_level: payload.log_level,
         permit_join: payload.permit_join,
-        permit_join_timeout: payload.permit_join_timeout,
+        permit_join_timeout: payload.permit_join
+          ? payload.permit_join_timeout
+          : 0,
         restart_required: payload.restart_required,
       });
 
@@ -38,76 +43,124 @@ class NetworkController {
     }
   }
 
-  permitJoinStatic(status) {
-    let message;
+  async permitJoinStatic(status) {
+    try {
+      let message;
 
-    if (status == "true") message = { value: true };
-    else message = { value: false };
+      // if (status == "true") message = { value: true };
+      // else message = { value: false };
 
-    Broker.publish(
-      __prefix_topic + "bridge/request/permit_join",
-      JSON.stringify(message),
-      0,
-      false,
-      function (error) {
-        if (error) {
-          console.log(error);
-        } else {
-          console.log(
-            `Message ${JSON.stringify(message)} published successfully.`
-          );
+      message = { value: false };
+
+      let resp_mqtt = await this.Broker.publish(
+        __prefix_topic + "bridge/request/permit_join",
+        JSON.stringify(message),
+        0,
+        false,
+        function (error) {
+          if (error) {
+            console.log(error);
+            return false;
+          } else {
+            console.log(
+              `Message ${JSON.stringify(message)} published successfully.`
+            );
+            return true;
+          }
         }
-      }
-    );
+      );
+
+      return resp_mqtt;
+    } catch (error) {
+      console.log(error);
+      return false;
+    }
   }
 
-  permitJoinByFriendlyName(status, friendlyName) {
-    let message;
+  async permitJoinByFriendlyName(status, friendlyName) {
+    try {
+      let message;
 
-    if (status == true) message = { value: true, device: friendlyName };
-    else message = { value: false, device: friendlyName };
+      if (status == true) message = { value: true, device: friendlyName };
+      else message = { value: false, device: friendlyName };
 
-    Broker.publish(
-      __prefix_topic + "bridge/request/permit_join",
-      JSON.stringify(message),
-      0,
-      false,
-      function (error) {
-        if (error) {
-          console.log(error);
-        } else {
-          console.log(
-            `Message ${JSON.stringify(message)} published successfully.`
-          );
+      let resp_mqtt = this.Broker.publish(
+        __prefix_topic + "bridge/request/permit_join",
+        JSON.stringify(message),
+        0,
+        false,
+        function (error) {
+          if (error) {
+            console.log(error);
+          } else {
+            console.log(
+              `Message ${JSON.stringify(message)} published successfully.`
+            );
+          }
         }
-      }
-    );
+      );
+
+      return resp_mqtt;
+    } catch (error) {
+      console.log(error);
+      return error;
+    }
   }
 
-  permitJoinByTimeout(status, timeout) {
-    if (status == true) {
-      this.permitJoinStatic("true");
+  async permitJoinByTimeout(status, timeout) {
+    try {
+      if (status == true) {
+        let message;
 
-      setTimeout(() => {
-        this.permitJoinStatic("false");
-        this.removeUnverifiedDevices();
-      }, parseInt(timeout) * 1000);
-    } else {
-      this.permitJoinStatic("false");
+        message = { value: true, time: timeout };
+
+        let resp_mqtt = await this.Broker.publish(
+          __prefix_topic + "bridge/request/permit_join",
+          JSON.stringify(message),
+          0,
+          false,
+          function (error) {
+            if (error) {
+              console.log(error);
+              return false;
+            } else {
+              console.log(
+                `Message ${JSON.stringify(message)} published successfully.`
+              );
+              return true;
+            }
+          }
+        );
+
+        return resp_mqtt;
+      } else {
+        return await this.permitJoinStatic("false");
+      }
+    } catch (error) {
+      console.log(error);
+      return false;
     }
   }
 
   async permitJoin(payload) {
     try {
+      let fnet = await mdmNETModel.findOne({ order: [["createdAt", "DESC"]] });
+
+      if (fnet.permit_join && fnet.permit_join_timeout > 0) return false;
+
       if (payload.hasOwnProperty("time")) {
-        this.permitJoinByTimeout(payload.value, payload.time);
+        return await this.permitJoinByTimeout(payload.value, payload.time);
       } else if (payload.hasOwnProperty("device")) {
-        this.permitJoinByFriendlyName(payload.value, payload.device);
+        return await this.permitJoinByFriendlyName(
+          payload.value,
+          payload.device
+        );
       } else {
-        this.permitJoinStatic(payload.value);
+        return await this.permitJoinStatic(payload.value);
       }
     } catch (error) {
       console.log(error);
+      return false;
     }
   }
 
@@ -126,7 +179,7 @@ class NetworkController {
 
   async restart() {
     try {
-      Broker.publish(
+      this.Broker.publish(
         __prefix_topic + "bridge/request/restart",
         null,
         0,
@@ -148,7 +201,7 @@ class NetworkController {
     try {
       let message = { id: ieeeAdd };
 
-      Broker.publish(
+      this.Broker.publish(
         __prefix_topic + "bridge/request/device/remove",
         JSON.stringify(message),
         0,
@@ -164,15 +217,19 @@ class NetworkController {
         }
       );
 
-      MDM_DATABASE_MODEL.mdmDEVOVModel.update(
-        {
-          verified: false,
-          registered: false,
-        },
-        {
-          where: { ieeeAdd: ieeeAdd },
-        }
-      );
+      MDM_DATABASE_MODEL.mdmDEVOVModel
+        .update(
+          {
+            verified: false,
+            registered: false,
+          },
+          {
+            where: { ieeeAdd: ieeeAdd },
+          }
+        )
+        .then((resp) => {
+          if (resp.name != null) CloudDevices.disconnectDevice(resp.name);
+        });
     } catch (error) {
       console.log(error);
     }
@@ -182,7 +239,7 @@ class NetworkController {
     try {
       let message = { id: ieeeAdd, force: true };
 
-      Broker.publish(
+      this.Broker.publish(
         __prefix_topic + "bridge/request/device/remove",
         JSON.stringify(message),
         0,
@@ -206,7 +263,7 @@ class NetworkController {
     try {
       let message = { id: ieeeAdd, block: true };
 
-      Broker.publish(
+      this.Broker.publish(
         __prefix_topic + "bridge/request/device/remove",
         JSON.stringify(message),
         0,
@@ -253,6 +310,4 @@ class NetworkController {
       console.log(error);
     }
   }
-}
-
-module.exports = new NetworkController();
+};

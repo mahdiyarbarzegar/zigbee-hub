@@ -1,7 +1,6 @@
 require("dotenv").config();
 const { Sequelize, DataTypes } = require("sequelize");
 const { sequelize } = require("../model/base.entity");
-const Broker = require("../broker/mqtt.broker");
 const { mdmNETModel } = require("../model/network.entity");
 const {
   mdmSmartScenario,
@@ -13,14 +12,22 @@ const {
   MDM_DEVICE_LIST,
 } = require("../model/devices.entity");
 const { SCENARION_CONSTANT } = require("../utils/scenario.utils");
+const { MDM_ZIGBEE_SCHEMAS } = require("../validator/scenario.validator");
+const Validator = require("jsonschema").Validator;
+const v = new Validator();
 
-class ScenarioController {
+module.exports = class ScenarioController {
   constructor() {}
+
+  validateBySchema(json, schema) {
+    let resp = v.validate(json, schema);
+    return { val: resp.valid, err: resp.errors };
+  }
 
   async addScenario(data) {
     try {
       let scenario = await mdmSmartScenario.create({
-        isActive: false,
+        isActive: true,
         title: data.title,
         expireAt: data.expireAt,
         isExpired: false,
@@ -47,6 +54,21 @@ class ScenarioController {
       console.log(error);
     }
   }
-}
 
-module.exports = new ScenarioController();
+  async activeScenario(payload) {
+    try {
+      let tmp = this.validateBySchema(
+        payload,
+        MDM_ZIGBEE_SCHEMAS.zigbeeActiveScenarioSchema
+      );
+      if (!tmp.val) throw tmp;
+
+      await mdmSmartScenario.update(
+        { active: payload.setActive },
+        { where: { id: payload.id } }
+      );
+    } catch (error) {
+      console.log(error);
+    }
+  }
+};

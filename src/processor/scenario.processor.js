@@ -1,8 +1,6 @@
 const { Sequelize, DataTypes } = require("sequelize");
 const { sequelize } = require("../model/base.entity");
-const Broker = require("../broker/mqtt.broker");
-const networkController = require("../controller/network.controller");
-const deviceController = require("../controller/devices.controller");
+
 const {
   MDM_DATABASE_MODEL,
   MDM_DEVICE_LIST,
@@ -14,39 +12,36 @@ const {
 } = require("../model/smart.entity");
 const { SCENARION_CONSTANT } = require("../utils/scenario.utils");
 
-const __prefix_z2m_topic = `${process.env.BROKER_MAIN_TOPIC}/`;
-
-module.exports = async function (scenario_smph, deviceList_smph) {
+module.exports = async function (DevicesController, Semaphores) {
   try {
-    const taskTimer = setInterval(
-      function () {
-        scenario_smph.acquire().then(() => {
-          deviceList_smph.acquire().then(() => {
-            smartScenario_Task().then(() => {
-              deviceList_smph.release();
+    setInterval(
+      function (DevicesController, smph1, smph2) {
+        smph1.acquire().then(() => {
+          smph2.acquire().then(() => {
+            smartScenario_Task(DevicesController).then(() => {
+              smph2.release();
             });
           });
         });
       },
       100,
-      scenario_smph,
-      deviceList_smph
+      DevicesController,
+      Semaphores.scenario_smph,
+      Semaphores.deviceList_smph
     );
-    const taskTrigger = setInterval(
-      function () {
-        scenario_smph.release();
+    setInterval(
+      function (smph) {
+        smph.release();
       },
       10000,
-      scenario_smph
+      Semaphores.scenario_smph
     );
   } catch (error) {
     console.log(error);
   }
 };
 
-async function smartScenario_Task() {
-  console.log("////////////**** smart scenario ****////////////");
-
+async function smartScenario_Task(DevicesController) {
   let nowDate = new Date();
 
   let scenario_list = await mdmSmartScenario.findAll({
@@ -54,25 +49,26 @@ async function smartScenario_Task() {
       {
         model: mdmIfPartScenario,
         as: "ifScenario",
-        order: [["createdAt", "DESC"]],
+        separate: true,
+        order: [["createdAt", "ASC"]],
       },
       {
         model: mdmThenPartScenario,
         as: "thenScenario",
-        order: [["createdAt", "DESC"]],
       },
     ],
   });
 
   for (const senario of scenario_list) {
-    if (senario.isExpired) continue;
+    console.log("////////////**** smart scenario ****////////////");
+    //console.log(senario.toJSON());
 
     if (senario.expireAt != null) {
       let expireDate = new Date(senario.expireAt);
 
       if (nowDate > expireDate) {
         await mdmSmartScenario.update(
-          { isExpired: true },
+          { isExpired: true, active: false },
           { where: { id: senario.id } }
         );
 
@@ -80,10 +76,13 @@ async function smartScenario_Task() {
       }
     }
 
-    let ifCondition = true;
+    if (senario.isExpired) continue;
+    if (senario.active == false) continue;
+
+    let conditionStatus = [];
+    let sensorStatus = true;
     for (const ifPart of senario.ifScenario) {
-      let sensorStatus = true;
-      let conditionStatus = false;
+      conditionStatus.push(false);
 
       if (ifPart.type == SCENARION_CONSTANT.CSTR_TYPE.SENSOR) {
         for (item in MDM_DATABASE_MODEL.memDATAHISModel) {
@@ -101,7 +100,7 @@ async function smartScenario_Task() {
             ifPart.ieeeAdd + "_DataHis"
           ) {
             let fvalue = await MDM_DATABASE_MODEL.memDATAHISModel[item].findOne(
-              { order: [["createdAt", "DESC"]] }
+              { order: [["updatedAt", "DESC"]] }
             );
 
             if (fvalue == null) {
@@ -116,34 +115,34 @@ async function smartScenario_Task() {
                 SCENARION_CONSTANT.CSTR_PROPERTY_OPERATOR.EQ
               ) {
                 if (ifPart.numValue == fvalue[ifPart.property])
-                  conditionStatus = true;
-                else conditionStatus = false;
+                  conditionStatus[conditionStatus.length - 1] = true;
+                else conditionStatus[conditionStatus.length - 1] = false;
               } else if (
                 ifPart.propertyOperator ==
                 SCENARION_CONSTANT.CSTR_PROPERTY_OPERATOR.GT
               ) {
                 if (ifPart.numValue > fvalue[ifPart.property])
-                  conditionStatus = true;
-                else conditionStatus = false;
+                  conditionStatus[conditionStatus.length - 1] = true;
+                else conditionStatus[conditionStatus.length - 1] = false;
               } else if (
                 ifPart.propertyOperator ==
                 SCENARION_CONSTANT.CSTR_PROPERTY_OPERATOR.LT
               ) {
                 if (ifPart.numValue < fvalue[ifPart.property])
-                  conditionStatus = true;
-                else conditionStatus = false;
+                  conditionStatus[conditionStatus.length - 1] = true;
+                else conditionStatus[conditionStatus.length - 1] = false;
               } else if (
                 ifPart.propertyOperator ==
                 SCENARION_CONSTANT.CSTR_PROPERTY_OPERATOR.NE
               ) {
                 if (ifPart.numValue != fvalue[ifPart.property])
-                  conditionStatus = true;
-                else conditionStatus = false;
+                  conditionStatus[conditionStatus.length - 1] = true;
+                else conditionStatus[conditionStatus.length - 1] = false;
               }
             } else if (ifPart.propertyType == "binary") {
               if (ifPart.binValue == fvalue[ifPart.property])
-                conditionStatus = true;
-              else conditionStatus = false;
+                conditionStatus[conditionStatus.length - 1] = true;
+              else conditionStatus[conditionStatus.length - 1] = false;
             }
 
             break;
@@ -157,38 +156,37 @@ async function smartScenario_Task() {
           timeStart.setMinutes(ifPart.timeStart.split(":")[1]);
           timeEnd.setHours(ifPart.timeEnd.split(":")[0]);
           timeEnd.setMinutes(ifPart.timeEnd.split(":")[1]);
-          if (timeStart <= nowDate && timeEnd > nowDate) conditionStatus = true;
-          else conditionStatus = false;
+          if (timeStart <= nowDate && timeEnd > nowDate)
+            conditionStatus[conditionStatus.length - 1] = true;
+          else conditionStatus[conditionStatus.length - 1] = false;
         } else if (
           ifPart.timeType == SCENARION_CONSTANT.CSTR_TIME_TYPE.WEEKLY
         ) {
           // local date day: 0 to 6 equal to saturday to friday
-          const dayStart = ifPart.timeStart - 1;
+          let dayStart = Number(ifPart.timeStart) - 1;
           if (dayStart == -1) dayStart = 6;
-          const dayEnd = ifPart.timeEnd - 1;
+          let dayEnd = Number(ifPart.timeEnd) - 1;
           if (dayEnd == -1) dayEnd = 6;
           // javascript date day: 0 to 6 equal to sunday to saturday
-          if (
-            dayStart <= nowDate.getDay() ||
-            dayEnd >= nowDate.getDay()
-          )
-            conditionStatus = true;
-          else conditionStatus = false;
+          if (dayStart <= nowDate.getDay() || dayEnd >= nowDate.getDay())
+            conditionStatus[conditionStatus.length - 1] = true;
+          else conditionStatus[conditionStatus.length - 1] = false;
         }
       }
-
-      // Composite condition logic
-      if (ifPart.logic == SCENARION_CONSTANT.CSTR_LOGIC.AND)
-        ifCondition &= conditionStatus;
-      else if (ifPart.logic == SCENARION_CONSTANT.CSTR_LOGIC.OR)
-        ifCondition |= conditionStatus;
-      else ifCondition &= conditionStatus;
-
-      if (sensorStatus == false) {
-        ifCondition = false;
-        break;
-      }
     }
+
+    // Composite condition logic
+    let ifCondition = conditionStatus[0];
+    for (let i = 1; i < conditionStatus.length; i++) {
+      ifCondition =
+        senario.ifScenario[i].logic == SCENARION_CONSTANT.CSTR_LOGIC.AND
+          ? ifCondition & conditionStatus[i]
+          : senario.ifScenario[i].logic == SCENARION_CONSTANT.CSTR_LOGIC.OR
+          ? ifCondition | conditionStatus[i]
+          : true;
+    }
+
+    if (sensorStatus == false) ifCondition = false;
 
     if (ifCondition) {
       for (const thenPart of senario.thenScenario) {
@@ -199,24 +197,25 @@ async function smartScenario_Task() {
             thenPart.ieeeAdd + "_DataHis"
           ) {
             let fvalue = await MDM_DATABASE_MODEL.memDATAHISModel[item].findOne(
-              { order: [["createdAt", "DESC"]] }
+              { order: [["updatedAt", "DESC"]] }
             );
 
             if (fvalue == null) sendCommand = true;
+            else {
+              console.log(fvalue[thenPart.property]);
 
-            console.log(fvalue[thenPart.property]);
+              if (thenPart.propertyType == "numeric") {
+                if (fvalue[thenPart.property] != thenPart.numValue)
+                  sendCommand = true;
+                else sendCommand = false;
+              } else if (thenPart.propertyType == "binary") {
+                if (fvalue[thenPart.property] != thenPart.binValue)
+                  sendCommand = true;
+                else sendCommand = false;
+              }
 
-            if (thenPart.propertyType == "numeric") {
-              if (fvalue[thenPart.property] != thenPart.numValue)
-                sendCommand = true;
-              else sendCommand = false;
-            } else if (thenPart.propertyType == "binary") {
-              if (fvalue[thenPart.property] != thenPart.binValue)
-                sendCommand = true;
-              else sendCommand = false;
+              break;
             }
-
-            break;
           }
         }
 
@@ -227,7 +226,7 @@ async function smartScenario_Task() {
           else if (thenPart.propertyType == "binary")
             payload = { [thenPart.property]: thenPart.binValue };
 
-          deviceController.setCommandDevice(thenPart.ieeeAdd, payload);
+          DevicesController.setCommandDevice(thenPart.ieeeAdd, payload);
         }
       }
     }

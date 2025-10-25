@@ -13,10 +13,14 @@ const mdmSmartScenario = sequelize.define(
       primaryKey: true,
       unique: true,
     },
-    isActive: { type: DataTypes.BOOLEAN },
+    active: { type: DataTypes.BOOLEAN, defaultValue: true, allowNull: false },
     title: { type: DataTypes.STRING },
     expireAt: { type: DataTypes.DATEONLY },
-    isExpired: { type: DataTypes.BOOLEAN },
+    isExpired: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
+      allowNull: false,
+    },
   },
   { freezeTableName: true }
 );
@@ -30,7 +34,6 @@ const mdmIfPartScenario = sequelize.define(
       primaryKey: true,
       unique: true,
     },
-
     logic: { type: DataTypes.INTEGER },
     type: { type: DataTypes.INTEGER },
     ieeeAdd: { type: DataTypes.STRING },
@@ -40,8 +43,8 @@ const mdmIfPartScenario = sequelize.define(
     numValue: { type: DataTypes.INTEGER },
     binValue: { type: DataTypes.STRING },
     timeType: { type: DataTypes.INTEGER },
-    timeStart: { type: DataTypes.INTEGER },
-    timeEnd: { type: DataTypes.INTEGER },
+    timeStart: { type: DataTypes.STRING },
+    timeEnd: { type: DataTypes.STRING },
   },
   { freezeTableName: true }
 );

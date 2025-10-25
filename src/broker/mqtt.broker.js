@@ -1,16 +1,14 @@
-const mqtt = require("mqtt"); // require mqtt
 require("dotenv").config();
+const mqtt = require("mqtt");
 
-class Broker {
+module.exports = class Broker {
   constructor() {
-    this.connected = false;
     this.client = null;
+    this.connected = false;
   }
 
   async connect(url, options) {
     this.client = mqtt.connect(url, options); // create a client
-
-    return this.client;
   }
 
   async subscribe(topic, qos) {
@@ -29,6 +27,4 @@ class Broker {
   async publish(topic, message, qos, retain, callback) {
     this.client.publish(topic, message, { qos: qos, retain: retain }, callback);
   }
-}
-
-module.exports = new Broker();
+};

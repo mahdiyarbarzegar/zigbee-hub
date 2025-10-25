@@ -1,0 +1,19 @@
+const SAVE_DATA_TIME_WINDOW = {
+  minimum: 10,
+  maximum: 60,
+};
+
+const SETTING_CONST = {
+  SAVE_DATA_TIME_WINDOW,
+};
+
+const ZIGBEE_CLOUD_CONNECTION_STATE = {
+  DISCONNECTED: 0,
+  CONNECTING: 1,
+  CONNECTED: 2,
+};
+
+module.exports = {
+  SETTING_CONST,
+  ZIGBEE_CLOUD_CONNECTION_STATE,
+};
